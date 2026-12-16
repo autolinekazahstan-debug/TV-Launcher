@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 
 private data class InstalledApp(
     val label: String,
@@ -102,9 +103,9 @@ private fun TvHome(
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("CAR TUNING KZ", color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.brand_name), color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.weight(1f))
-                Text("ГЛАВНАЯ     ПОИСК     НАСТРОЙКИ", color = Color.LightGray, fontSize = 13.sp)
+                Text(stringResource(R.string.top_navigation), color = Color.LightGray, fontSize = 13.sp)
             }
 
             Row(
@@ -121,10 +122,10 @@ private fun TvHome(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("ВАШ МЕДИА-ЦЕНТР", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    Text("Всё, что вы смотрите.", color = Color.White, fontSize = 29.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.hero_kicker), color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.hero_title), color = Color.White, fontSize = 29.sp, fontWeight = FontWeight.SemiBold)
                     Text(
-                        "Приложения, фильмы и музыка в одном месте.",
+                        stringResource(R.string.hero_subtitle),
                         color = Color(0xFFB8C2CE),
                         fontSize = 14.sp
                     )
@@ -133,9 +134,9 @@ private fun TvHome(
             }
 
             if (apps.isEmpty()) {
-                ContentRow("Приложения", listOf("Установленные приложения не найдены"))
+                ContentRow(stringResource(R.string.apps), listOf(stringResource(R.string.no_apps)))
             } else {
-                Text("Приложения", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.apps), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(apps, key = { it.packageName }) { app ->
                         AppCard(app = app, onClick = { onLaunchApp(app.packageName) })
@@ -143,8 +144,8 @@ private fun TvHome(
                 }
             }
 
-            ContentRow("Продолжить просмотр", listOf("История появится после подключения источников"))
-            ContentRow("Рекомендации", listOf("Подборки появятся после настройки"))
+            ContentRow(stringResource(R.string.continue_watching), listOf(stringResource(R.string.history_placeholder)))
+            ContentRow(stringResource(R.string.recommendations), listOf(stringResource(R.string.recommendations_placeholder)))
         }
     }
 }
