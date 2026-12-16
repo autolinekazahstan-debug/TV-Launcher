@@ -13,6 +13,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -40,12 +41,34 @@ private data class InstalledApp(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val apps = loadInstalledApps()
+        val recentPackages = mutableStateListOf<String>().apply {
+            addAll(
+                getSharedPreferences("launcher_state", MODE_PRIVATE)
+                    .getString("recent_apps", "")
+                    .orEmpty()
+                    .split("|")
+                    .filter { it.isNotBlank() }
+            )
+        }
+
         setContent {
-            val apps = remember { loadInstalledApps() }
             TvHome(
                 apps = apps,
+                recentPackages = recentPackages,
                 onLaunchApp = { packageName ->
-                    packageManager.getLaunchIntentForPackage(packageName)?.let { startActivity(it) }
+                    val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
+                    if (launchIntent != null) {
+                        val updated = (listOf(packageName) + recentPackages.filterNot { it == packageName })
+                            .take(12)
+                        recentPackages.clear()
+                        recentPackages.addAll(updated)
+                        getSharedPreferences("launcher_state", MODE_PRIVATE)
+                            .edit()
+                            .putString("recent_apps", updated.joinToString("|"))
+                            .apply()
+                        startActivity(launchIntent)
+                    }
                 }
             )
         }
@@ -57,21 +80,20 @@ class MainActivity : ComponentActivity() {
         val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         val phoneApps = packageManager.queryIntentActivities(launcherIntent, 0)
 
-        val resolved = (tvApps + phoneApps)
+        return (tvApps + phoneApps)
             .filter { it.activityInfo.packageName != packageName }
             .distinctBy { it.activityInfo.packageName }
-
-        return resolved.mapNotNull { info ->
-            runCatching {
-                val appPackage = info.activityInfo.packageName
-                val drawable = packageManager.getApplicationIcon(appPackage)
-                InstalledApp(
-                    label = info.loadLabel(packageManager).toString(),
-                    packageName = appPackage,
-                    icon = drawable.toBitmap()
-                )
-            }.getOrNull()
-        }.sortedBy { it.label.lowercase() }
+            .mapNotNull { info ->
+                runCatching {
+                    val appPackage = info.activityInfo.packageName
+                    InstalledApp(
+                        label = info.loadLabel(packageManager).toString(),
+                        packageName = appPackage,
+                        icon = packageManager.getApplicationIcon(appPackage).toBitmap()
+                    )
+                }.getOrNull()
+            }
+            .sortedBy { it.label.lowercase() }
     }
 }
 
@@ -92,60 +114,98 @@ private val Card = Color(0xFF202A36)
 @Composable
 private fun TvHome(
     apps: List<InstalledApp>,
+    recentPackages: List<String>,
     onLaunchApp: (String) -> Unit
 ) {
+    val appsByPackage = remember(apps) { apps.associateBy { it.packageName } }
+
     MaterialTheme {
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(Color(0xFF182331), Background)))
-                .padding(horizontal = 42.dp, vertical = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+                .background(Brush.verticalGradient(listOf(Color(0xFF182331), Background))),
+            contentPadding = PaddingValues(horizontal = 42.dp, vertical = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(22.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.brand_name), color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.weight(1f))
-                Text(stringResource(R.string.top_navigation), color = Color.LightGray, fontSize = 13.sp)
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.brand_name), color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.weight(1f))
+                    Text(stringResource(R.string.top_navigation), color = Color.LightGray, fontSize = 13.sp)
+                }
             }
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(174.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(Color(0xFF263747), Color(0xFF17212D), Color(0xFF111923))
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(174.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(Color(0xFF263747), Color(0xFF17212D), Color(0xFF111923))
+                            )
                         )
-                    )
-                    .padding(26.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(stringResource(R.string.hero_kicker), color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    Text(stringResource(R.string.hero_title), color = Color.White, fontSize = 29.sp, fontWeight = FontWeight.SemiBold)
-                    Text(
-                        stringResource(R.string.hero_subtitle),
-                        color = Color(0xFFB8C2CE),
-                        fontSize = 14.sp
-                    )
-                }
-                Text("▶", color = Gold, fontSize = 48.sp, modifier = Modifier.padding(horizontal = 28.dp))
-            }
-
-            if (apps.isEmpty()) {
-                ContentRow(stringResource(R.string.apps), listOf(stringResource(R.string.no_apps)))
-            } else {
-                Text(stringResource(R.string.apps), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(apps, key = { it.packageName }) { app ->
-                        AppCard(app = app, onClick = { onLaunchApp(app.packageName) })
+                        .padding(26.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(stringResource(R.string.hero_kicker), color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.hero_title), color = Color.White, fontSize = 29.sp, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.hero_subtitle), color = Color(0xFFB8C2CE), fontSize = 14.sp)
                     }
+                    Text("▶", color = Gold, fontSize = 48.sp, modifier = Modifier.padding(horizontal = 28.dp))
                 }
             }
 
-            ContentRow(stringResource(R.string.continue_watching), listOf(stringResource(R.string.history_placeholder)))
-            ContentRow(stringResource(R.string.recommendations), listOf(stringResource(R.string.recommendations_placeholder)))
+            item {
+                if (apps.isEmpty()) {
+                    ContentRow(stringResource(R.string.apps), listOf(stringResource(R.string.no_apps)))
+                } else {
+                    AppRow(title = stringResource(R.string.apps), apps = apps, onLaunchApp = onLaunchApp)
+                }
+            }
+
+            item {
+                val recentApps = recentPackages.mapNotNull { appsByPackage[it] }
+                if (recentApps.isNotEmpty()) {
+                    AppRow(
+                        title = stringResource(R.string.recent_apps),
+                        apps = recentApps,
+                        onLaunchApp = onLaunchApp
+                    )
+                }
+            }
+
+            item {
+                ContentRow(
+                    stringResource(R.string.continue_watching),
+                    listOf(stringResource(R.string.history_placeholder))
+                )
+            }
+
+            item {
+                ContentRow(
+                    stringResource(R.string.recommendations),
+                    listOf(stringResource(R.string.recommendations_placeholder))
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AppRow(
+    title: String,
+    apps: List<InstalledApp>,
+    onLaunchApp: (String) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(apps, key = { it.packageName }) { app ->
+                AppCard(app = app, onClick = { onLaunchApp(app.packageName) })
+            }
         }
     }
 }
