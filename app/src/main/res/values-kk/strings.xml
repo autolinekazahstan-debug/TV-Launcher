@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">CAR TUNING KZ TV</string>
+    <string name="brand_name">CAR TUNING KZ</string>
+    <string name="top_navigation">БАСТЫ БЕТ     ІЗДЕУ     БАПТАУЛАР</string>
+    <string name="hero_kicker">СІЗДІҢ МЕДИА-ОРТАЛЫҒЫҢЫЗ</string>
+    <string name="hero_title">Көретін дүниеңіздің бәрі.</string>
+    <string name="hero_subtitle">Қолданбалар, фильмдер мен музыка бір жерде.</string>
+    <string name="apps">Қолданбалар</string>
+    <string name="no_apps">Орнатылған қолданбалар табылмады</string>
+    <string name="continue_watching">Көруді жалғастыру</string>
+    <string name="history_placeholder">Контент көздері қосылғаннан кейін тарих осында көрсетіледі</string>
+    <string name="recommendations">Ұсыныстар</string>
+    <string name="recommendations_placeholder">Баптаудан кейін ұсыныстар осында көрсетіледі</string>
+</resources>
