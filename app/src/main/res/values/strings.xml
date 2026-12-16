@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">CAR TUNING KZ TV</string>
+    <string name="brand_name">CAR TUNING KZ</string>
+    <string name="top_navigation">ГЛАВНАЯ     ПОИСК     НАСТРОЙКИ</string>
+    <string name="hero_kicker">ВАШ МЕДИА-ЦЕНТР</string>
+    <string name="hero_title">Всё, что вы смотрите.</string>
+    <string name="hero_subtitle">Приложения, фильмы и музыка в одном месте.</string>
+    <string name="apps">Приложения</string>
+    <string name="no_apps">Установленные приложения не найдены</string>
+    <string name="continue_watching">Продолжить просмотр</string>
+    <string name="history_placeholder">История появится после подключения источников</string>
+    <string name="recommendations">Рекомендации</string>
+    <string name="recommendations_placeholder">Подборки появятся после настройки</string>
+</resources>
