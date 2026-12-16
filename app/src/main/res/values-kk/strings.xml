@@ -7,6 +7,7 @@
     <string name="hero_subtitle">Қолданбалар, фильмдер мен музыка бір жерде.</string>
     <string name="apps">Қолданбалар</string>
     <string name="no_apps">Орнатылған қолданбалар табылмады</string>
+    <string name="recent_apps">Жақында ашылған қолданбалар</string>
     <string name="continue_watching">Көруді жалғастыру</string>
     <string name="history_placeholder">Контент көздері қосылғаннан кейін тарих осында көрсетіледі</string>
     <string name="recommendations">Ұсыныстар</string>
