@@ -60,6 +60,9 @@ object LauncherCustomizationStore {
         preferences.edit().putString(GROUPS_KEY, array.toString()).apply()
     }
 
+    fun hasSavedShelves(preferences: android.content.SharedPreferences): Boolean =
+        preferences.contains(SHELVES_KEY)
+
     fun loadShelves(preferences: android.content.SharedPreferences): List<LauncherShelf> =
         readArray(preferences.getString(SHELVES_KEY, null)).mapNotNull { item ->
             runCatching {
