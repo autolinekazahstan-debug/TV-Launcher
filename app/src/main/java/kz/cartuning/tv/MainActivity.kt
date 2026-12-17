@@ -342,6 +342,10 @@ private fun TvHome(
         mutableStateOf(context.getSharedPreferences("launcher_state", android.content.Context.MODE_PRIVATE)
             .getBoolean("winter_snow_enabled", true))
     }
+    var wallpaperMode by remember {
+        mutableIntStateOf(context.getSharedPreferences("launcher_state", android.content.Context.MODE_PRIVATE)
+            .getInt("wallpaper_mode", 0).coerceIn(0, 2))
+    }
     val recentApps = recentPackages.mapNotNull { appsByPackage[it] }
     val favoriteApps = favoritePackages.mapNotNull { appsByPackage[it] }
     val favoriteSet = favoritePackages.toSet()
@@ -390,11 +394,25 @@ private fun TvHome(
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        colorStops = arrayOf(
-                            0f to Color(0xFF182635),
-                            0.42f to Color(0xFF0D1520),
-                            1f to Background
-                        )
+                        colorStops = when (wallpaperMode) {
+                            1 -> arrayOf(
+                                0f to Color(0xFF173C43),
+                                0.38f to Color(0xFF10232E),
+                                0.72f to Color(0xFF101827),
+                                1f to Background
+                            )
+                            2 -> arrayOf(
+                                0f to Color(0xFF3B2630),
+                                0.34f to Color(0xFF211F31),
+                                0.70f to Color(0xFF111A28),
+                                1f to Background
+                            )
+                            else -> arrayOf(
+                                0f to Color(0xFF182635),
+                                0.42f to Color(0xFF0D1520),
+                                1f to Background
+                            )
+                        }
                     )
                 )
         ) {
@@ -428,6 +446,15 @@ private fun TvHome(
                             NavigationPill(stringResource(R.string.music_services), onClick = { goTo(6) })
                             NavigationPill(stringResource(R.string.archive_films), onClick = { goTo(7) })
                             NavigationPill(label = if (customizationMode) "Готово" else "Настроить", selected = customizationMode, onClick = { customizationMode = !customizationMode; scope.launch { listState.animateScrollToItem(2) } })
+                            NavigationPill(
+                                label = when (wallpaperMode) { 1 -> "Фон: Aurora"; 2 -> "Фон: Cinema"; else -> "Фон: Midnight" },
+                                selected = wallpaperMode != 0,
+                                onClick = {
+                                    wallpaperMode = (wallpaperMode + 1) % 3
+                                    context.getSharedPreferences("launcher_state", android.content.Context.MODE_PRIVATE)
+                                        .edit().putInt("wallpaper_mode", wallpaperMode).apply()
+                                }
+                            )
                             NavigationPill(
                                 label = if (snowEnabled) "❄" else "☼",
                                 selected = snowEnabled,
