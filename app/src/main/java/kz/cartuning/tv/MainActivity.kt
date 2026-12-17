@@ -526,20 +526,30 @@ private fun TvHome(
                 }
 
                 item {
-                    if (customizationMode) CustomShelvesSection(
-                        shelves = customShelves,
-                        apps = apps,
-                        onCreateShelf = onCreateShelf,
-                        onRenameShelf = onRenameShelf,
-                        onDeleteShelf = onDeleteShelf,
-                        onToggleVisibility = onToggleShelfVisibility,
-                        onMoveShelf = onMoveShelf,
-                        onAddApp = onAddAppToShelf,
-                        onRemoveApp = onRemoveAppFromShelf,
-                        onLaunchApp = onLaunchApp,
-                        favorites = favoriteSet,
-                        onToggleFavorite = onToggleFavorite
-                    )
+                    if (customizationMode) {
+                        CustomShelvesSection(
+                            shelves = customShelves,
+                            apps = apps,
+                            onCreateShelf = onCreateShelf,
+                            onRenameShelf = onRenameShelf,
+                            onDeleteShelf = onDeleteShelf,
+                            onToggleVisibility = onToggleShelfVisibility,
+                            onMoveShelf = onMoveShelf,
+                            onAddApp = onAddAppToShelf,
+                            onRemoveApp = onRemoveAppFromShelf,
+                            onLaunchApp = onLaunchApp,
+                            favorites = favoriteSet,
+                            onToggleFavorite = onToggleFavorite
+                        )
+                    } else {
+                        HomeShelvesSection(
+                            shelves = customShelves,
+                            apps = apps,
+                            favorites = favoriteSet,
+                            onToggleFavorite = onToggleFavorite,
+                            onLaunchApp = onLaunchApp
+                        )
+                    }
                 }
 
                 item {
@@ -835,6 +845,40 @@ private fun CustomShelvesSection(
                 Text(stringResource(R.string.shelf_empty), color = Muted, fontSize = 11.sp)
             } else {
                 AppRow(apps = shelfApps, onLaunchApp = onLaunchApp, compact = true, favorites = favorites, onToggleFavorite = onToggleFavorite)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeShelvesSection(
+    shelves: List<LauncherShelf>,
+    apps: List<InstalledApp>,
+    favorites: Set<String>,
+    onToggleFavorite: (String) -> Unit,
+    onLaunchApp: (String) -> Unit
+) {
+    val appsByPackage = remember(apps) { apps.associateBy { it.packageName } }
+    val visibleShelves = shelves.filter { it.visible }.sortedBy { it.order }
+    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        visibleShelves.forEach { shelf ->
+            val shelfApps = shelf.packageNames.mapNotNull { appsByPackage[it] }
+            if (shelfApps.isNotEmpty()) {
+                Column {
+                    SectionHeading(
+                        title = shelf.title,
+                        subtitle = stringResource(R.string.shelf_app_count, shelfApps.size),
+                        accent = true
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    AppRow(
+                        apps = shelfApps,
+                        onLaunchApp = onLaunchApp,
+                        compact = true,
+                        favorites = favorites,
+                        onToggleFavorite = onToggleFavorite
+                    )
+                }
             }
         }
     }
