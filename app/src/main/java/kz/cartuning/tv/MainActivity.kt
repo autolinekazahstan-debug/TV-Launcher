@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -135,6 +136,8 @@ private fun TvHome(
     val recentApps = recentPackages.mapNotNull { appsByPackage[it] }
     val favoriteApps = favoritePackages.mapNotNull { appsByPackage[it] }
     val favoriteSet = favoritePackages.toSet()
+    var searchQuery by remember { mutableStateOf("") }
+    var appFilter by remember { mutableStateOf("all") }
     val videoApps = apps.filter { app ->
         val key = (app.packageName + " " + app.label).lowercase()
         listOf("youtube", "netflix", "kinopoisk", "ivi", "okko", "wink", "primevideo", "plex", "rutube", "vlc").any { key.contains(it) }
@@ -142,6 +145,18 @@ private fun TvHome(
     val musicApps = apps.filter { app ->
         val key = (app.packageName + " " + app.label).lowercase()
         listOf("spotify", "yandex", "music", "soundcloud", "deezer", "tidal", "radio").any { key.contains(it) }
+    }
+    val filteredApps = apps.filter { app ->
+        val queryMatches = searchQuery.isBlank() ||
+            app.label.contains(searchQuery.trim(), ignoreCase = true) ||
+            app.packageName.contains(searchQuery.trim(), ignoreCase = true)
+        val categoryMatches = when (appFilter) {
+            "video" -> videoApps.any { it.packageName == app.packageName }
+            "music" -> musicApps.any { it.packageName == app.packageName }
+            "favorites" -> favoriteSet.contains(app.packageName)
+            else -> true
+        }
+        queryMatches && categoryMatches
     }
     val goTo: (Int) -> Unit = { index -> scope.launch { listState.animateScrollToItem(index) } }
 
@@ -200,14 +215,50 @@ private fun TvHome(
                 item {
                     SectionHeading(
                         title = stringResource(R.string.apps),
-                        subtitle = if (apps.isEmpty()) stringResource(R.string.no_apps) else "${apps.size} apps ready",
+                        subtitle = stringResource(R.string.apps_count, filteredApps.size),
                         accent = true
                     )
                     Spacer(Modifier.height(13.dp))
-                    if (apps.isEmpty()) {
-                        EmptyAppsPanel(stringResource(R.string.no_apps))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier.weight(1f).height(42.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color(0xFF182635))
+                                .border(1.dp, Color(0xFF40566A), RoundedCornerShape(12.dp))
+                                .padding(horizontal = 14.dp),
+                            contentAlignment = Alignment.CenterStart
+                        ) {
+                            BasicTextField(
+                                value = searchQuery,
+                                onValueChange = { searchQuery = it },
+                                singleLine = true,
+                                textStyle = androidx.compose.ui.text.TextStyle(
+                                    color = Color.White,
+                                    fontSize = 14.sp
+                                ),
+                                cursorBrush = androidx.compose.ui.graphics.SolidColor(Gold),
+                                modifier = Modifier.fillMaxWidth()
+                            ) { innerTextField ->
+                                if (searchQuery.isEmpty()) {
+                                    Text(stringResource(R.string.search_apps), color = Color(0xFF8190A1), fontSize = 13.sp)
+                                }
+                                innerTextField()
+                            }
+                        }
+                        NavigationPill(stringResource(R.string.filter_all), selected = appFilter == "all") { appFilter = "all" }
+                        NavigationPill(stringResource(R.string.filter_video), selected = appFilter == "video") { appFilter = "video" }
+                        NavigationPill(stringResource(R.string.filter_music), selected = appFilter == "music") { appFilter = "music" }
+                        NavigationPill(stringResource(R.string.filter_favorites), selected = appFilter == "favorites") { appFilter = "favorites" }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    if (filteredApps.isEmpty()) {
+                        EmptyAppsPanel(stringResource(R.string.no_matching_apps))
                     } else {
-                        AppRow(apps = apps, onLaunchApp = onLaunchApp, favorites = favoriteSet, onToggleFavorite = onToggleFavorite)
+                        AppRow(apps = filteredApps, onLaunchApp = onLaunchApp, favorites = favoriteSet, onToggleFavorite = onToggleFavorite)
                     }
                 }
 
