@@ -50,4 +50,24 @@
     <string name="hero_description">Қолданбалар, кино және музыка. Бәрі осында.</string>
     <string name="hero_action">ҚОЛДАНБАЛАРДЫ АШУ</string>
     <string name="hero_app_count">ҚОЛДАНБАЛАР: %1$d</string>
+
+    <string name="my_shelves">Менің сөрелерім</string>
+    <string name="shelf_customization">БАСТЫ ЭКРАН ҚҰРАСТЫРҒЫШЫ</string>
+    <string name="default_shelf_title">Менің қолданбаларым</string>
+    <string name="new_shelf_name">Жаңа сөренің атауы</string>
+    <string name="create_shelf">СӨРЕ ҚҰРУ</string>
+    <string name="rename_shelf">АТАУЫН САҚТАУ</string>
+    <string name="hide_shelf">ЖАСЫРУ</string>
+    <string name="show_shelf">КӨРСЕТУ</string>
+    <string name="move_shelf_up">ЖОҒАРЫ</string>
+    <string name="move_shelf_down">ТӨМЕН</string>
+    <string name="delete_shelf">ЖОЮ</string>
+    <string name="shelf_app_count">ҚОЛДАНБАЛАР: %1$d</string>
+    <string name="shelf_visible">БАСТЫ ЭКРАНДА</string>
+    <string name="shelf_hidden_hint">Сөре жасырылған. Оны «Көрсету» батырмасымен қайтаруға болады.</string>
+    <string name="shelf_empty">Бұл сөреде әзірге қолданбалар жоқ.</string>
+    <string name="shelf_add_apps">ҚОЛДАНБАЛАР ҚОСУ</string>
+    <string name="shelf_remove_apps">СӨРЕДЕН ҚОЛДАНБАЛАРДЫ АЛЫП ТАСТАУ</string>
+    <string name="shelf_all_apps_added">Барлық орнатылған қолданбалар қосылған.</string>
+    <string name="no_shelves">Қолданбаларыңыз үшін бірінші сөрені жасаңыз.</string>
 </resources>
