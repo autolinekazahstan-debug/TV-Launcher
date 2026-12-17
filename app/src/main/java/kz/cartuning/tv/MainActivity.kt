@@ -117,6 +117,17 @@ class MainActivity : ComponentActivity() {
         }
         val favoritePackages = mutableStateListOf<String>().apply {
             addAll(preferences.getString("favorite_apps", "").orEmpty().split("|").filter { it.isNotBlank() })
+            if (!preferences.getBoolean("favorite_defaults_seeded", false)) {
+                val cinemaApps = installedApps.filter { app ->
+                    val identity = (app.label + " " + app.packageName).lowercase()
+                    identity.contains("lift") || identity.contains("lyft") || identity.contains("zona")
+                }.map { it.packageName }
+                cinemaApps.filterNot { it in this }.forEach { add(it) }
+                preferences.edit()
+                    .putString("favorite_apps", joinToString("|"))
+                    .putBoolean("favorite_defaults_seeded", true)
+                    .apply()
+            }
         }
         val customGroups = mutableStateListOf<LauncherGroup>().apply {
             addAll(LauncherCustomizationStore.loadGroups(preferences))
