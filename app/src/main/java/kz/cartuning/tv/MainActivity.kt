@@ -134,7 +134,7 @@ private fun TvHome(
     val scope = rememberCoroutineScope()
     val recentApps = recentPackages.mapNotNull { appsByPackage[it] }
     val favoriteApps = favoritePackages.mapNotNull { appsByPackage[it] }
-    val favoriteSet = remember(favoritePackages) { favoritePackages.toSet() }
+    val favoriteSet = favoritePackages.toSet()
     val videoApps = apps.filter { app ->
         val key = (app.packageName + " " + app.label).lowercase()
         listOf("youtube", "netflix", "kinopoisk", "ivi", "okko", "wink", "primevideo", "plex", "rutube", "vlc").any { key.contains(it) }
@@ -197,18 +197,6 @@ private fun TvHome(
                     )
                 }
 
-                if (favoriteApps.isNotEmpty()) {
-                    item {
-                        SectionHeading(
-                            title = stringResource(R.string.favorites),
-                            subtitle = stringResource(R.string.quick_access),
-                            accent = true
-                        )
-                        Spacer(Modifier.height(13.dp))
-                        AppRow(apps = favoriteApps, onLaunchApp = onLaunchApp, favorites = favoriteSet, onToggleFavorite = onToggleFavorite)
-                    }
-                }
-
                 item {
                     SectionHeading(
                         title = stringResource(R.string.apps),
@@ -255,6 +243,18 @@ private fun TvHome(
                         )
                         Spacer(Modifier.height(13.dp))
                         AppRow(apps = recentApps, onLaunchApp = onLaunchApp, compact = true, favorites = favoriteSet, onToggleFavorite = onToggleFavorite)
+                    }
+                }
+
+                if (favoriteApps.isNotEmpty()) {
+                    item {
+                        SectionHeading(
+                            title = stringResource(R.string.favorites),
+                            subtitle = stringResource(R.string.quick_access),
+                            accent = true
+                        )
+                        Spacer(Modifier.height(13.dp))
+                        AppRow(apps = favoriteApps, onLaunchApp = onLaunchApp, favorites = favoriteSet, onToggleFavorite = onToggleFavorite)
                     }
                 }
 
