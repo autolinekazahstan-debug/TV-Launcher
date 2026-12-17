@@ -12,4 +12,9 @@
     <string name="history_placeholder">История появится после подключения источников</string>
     <string name="recommendations">Рекомендации</string>
     <string name="recommendations_placeholder">Подборки появятся после настройки</string>
+    <string name="nav_home">Главная</string>
+    <string name="video_services">Видео и кино</string>
+    <string name="music_services">Музыка и радио</string>
+    <string name="no_video_services">Видеосервисы пока не найдены</string>
+    <string name="no_music_services">Музыкальные приложения пока не найдены</string>
 </resources>
