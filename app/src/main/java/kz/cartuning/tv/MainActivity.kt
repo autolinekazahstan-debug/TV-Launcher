@@ -391,10 +391,10 @@ private fun TvHome(
                         Spacer(Modifier.weight(1f))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             NavigationPill(stringResource(R.string.nav_home), selected = true, onClick = { goTo(0) })
-                            NavigationPill(stringResource(R.string.apps), onClick = { goTo(2) })
-                            NavigationPill(stringResource(R.string.video_services), onClick = { goTo(3) })
-                            NavigationPill(stringResource(R.string.music_services), onClick = { goTo(4) })
-                            NavigationPill(stringResource(R.string.archive_films), onClick = { goTo(5) })
+                            NavigationPill(stringResource(R.string.apps), onClick = { goTo(4) })
+                            NavigationPill(stringResource(R.string.video_services), onClick = { goTo(5) })
+                            NavigationPill(stringResource(R.string.music_services), onClick = { goTo(6) })
+                            NavigationPill(stringResource(R.string.archive_films), onClick = { goTo(7) })
                         }
                     }
                 }
@@ -402,7 +402,7 @@ private fun TvHome(
                 item {
                     HeroPanel(
                         appCount = apps.size,
-                        onOpenApps = { goTo(2) }
+                        onOpenApps = { goTo(4) }
                     )
                 }
 
