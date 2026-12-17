@@ -31,4 +31,7 @@
     <string name="archive_loading">Загружаем настоящие карточки фильмов…</string>
     <string name="archive_unavailable">Каталог сейчас недоступен. Проверьте подключение к интернету.</string>
     <string name="archive_disclaimer">Каталог и права на отдельные материалы принадлежат Internet Archive. Доступность воспроизведения зависит от конкретной записи.</string>
+    <string name="favorite_order_hint">Порядок можно менять кнопками на пульте</string>
+    <string name="move_left">Раньше</string>
+    <string name="move_right">Позже</string>
 </resources>
