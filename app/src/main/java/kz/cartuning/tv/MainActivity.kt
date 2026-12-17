@@ -25,9 +25,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -335,6 +337,11 @@ private fun TvHome(
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val homeFocusRequester = remember { FocusRequester() }
+    val context = LocalContext.current
+    var snowEnabled by remember {
+        mutableStateOf(context.getSharedPreferences("launcher_state", android.content.Context.MODE_PRIVATE)
+            .getBoolean("winter_snow_enabled", true))
+    }
     val recentApps = recentPackages.mapNotNull { appsByPackage[it] }
     val favoriteApps = favoritePackages.mapNotNull { appsByPackage[it] }
     val favoriteSet = favoritePackages.toSet()
@@ -389,6 +396,7 @@ private fun TvHome(
                     )
                 )
         ) {
+            CompositionLocalProvider(LocalSnowAccumulation provides currentSnowAccumulation(snowEnabled)) {
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
@@ -417,6 +425,15 @@ private fun TvHome(
                             NavigationPill(stringResource(R.string.video_services), onClick = { goTo(5) })
                             NavigationPill(stringResource(R.string.music_services), onClick = { goTo(6) })
                             NavigationPill(stringResource(R.string.archive_films), onClick = { goTo(7) })
+                            NavigationPill(
+                                label = if (snowEnabled) "❄" else "☼",
+                                selected = snowEnabled,
+                                onClick = {
+                                    snowEnabled = !snowEnabled
+                                    context.getSharedPreferences("launcher_state", android.content.Context.MODE_PRIVATE)
+                                        .edit().putBoolean("winter_snow_enabled", snowEnabled).apply()
+                                }
+                            )
                         }
                     }
                 }
@@ -872,6 +889,8 @@ private fun CustomGroupsSection(
                     }
                 }
             }
+            }
+            SeasonalSnowLayer(enabled = snowEnabled)
         }
     }
 }
@@ -1249,6 +1268,19 @@ private fun AppCard(
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick)
             .focusable()
+            .drawWithContent {
+                drawContent()
+                val snow = LocalSnowAccumulation.current
+                if (snow > 0.02f) {
+                    val capHeight = size.height * 0.045f * snow
+                    drawRoundRect(
+                        color = Color.White.copy(alpha = 0.78f * snow),
+                        topLeft = androidx.compose.ui.geometry.Offset(5f, 0f),
+                        size = androidx.compose.ui.geometry.Size(size.width - 10f, capHeight),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(7f, 7f)
+                    )
+                }
+            }
             .padding(horizontal = 14.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.SpaceBetween
