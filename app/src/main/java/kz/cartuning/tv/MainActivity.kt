@@ -352,6 +352,7 @@ private fun TvHome(
         archiveLoading = false
     }
     var searchQuery by remember { mutableStateOf("") }
+    var customizationMode by remember { mutableStateOf(false) }
     var appFilter by remember { mutableStateOf("all") }
     val videoApps = apps.filter { app ->
         val key = (app.packageName + " " + app.label).lowercase()
@@ -375,8 +376,9 @@ private fun TvHome(
     }
     val goTo: (Int) -> Unit = { index -> scope.launch { listState.animateScrollToItem(index) } }
 
-    BackHandler(enabled = searchQuery.isNotEmpty() || listState.firstVisibleItemIndex > 0) {
-        if (searchQuery.isNotEmpty()) searchQuery = ""
+    BackHandler(enabled = customizationMode || searchQuery.isNotEmpty() || listState.firstVisibleItemIndex > 0) {
+        if (customizationMode) customizationMode = false
+        else if (searchQuery.isNotEmpty()) searchQuery = ""
         else scope.launch { listState.animateScrollToItem(0) }
     }
 
@@ -425,6 +427,7 @@ private fun TvHome(
                             NavigationPill(stringResource(R.string.video_services), onClick = { goTo(5) })
                             NavigationPill(stringResource(R.string.music_services), onClick = { goTo(6) })
                             NavigationPill(stringResource(R.string.archive_films), onClick = { goTo(7) })
+                            NavigationPill(label = if (customizationMode) "Готово" else "Настроить", selected = customizationMode, onClick = { customizationMode = !customizationMode; scope.launch { listState.animateScrollToItem(2) } })
                             NavigationPill(
                                 label = if (snowEnabled) "❄" else "☼",
                                 selected = snowEnabled,
@@ -446,7 +449,7 @@ private fun TvHome(
                 }
 
                 item {
-                    CustomShelvesSection(
+                    if (customizationMode) CustomShelvesSection(
                         shelves = customShelves,
                         apps = apps,
                         onCreateShelf = onCreateShelf,
@@ -463,7 +466,7 @@ private fun TvHome(
                 }
 
                 item {
-                    CustomGroupsSection(
+                    if (customizationMode) CustomGroupsSection(
                         groups = customGroups,
                         apps = apps,
                         onCreateGroup = onCreateGroup,
