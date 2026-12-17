@@ -342,7 +342,6 @@ private fun TvHome(
         mutableStateOf(context.getSharedPreferences("launcher_state", android.content.Context.MODE_PRIVATE)
             .getBoolean("winter_snow_enabled", true))
     }
-    val snowCycle = rememberSnowCycle(snowEnabled)
     val recentApps = recentPackages.mapNotNull { appsByPackage[it] }
     val favoriteApps = favoritePackages.mapNotNull { appsByPackage[it] }
     val favoriteSet = favoritePackages.toSet()
@@ -397,7 +396,7 @@ private fun TvHome(
                     )
                 )
         ) {
-            CompositionLocalProvider(LocalSnowAccumulation provides snowCycle.accumulation) {
+            CompositionLocalProvider(LocalSnowAccumulation provides if (snowEnabled) 0.72f else 0f) {
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
@@ -627,7 +626,8 @@ private fun TvHome(
                     }
                 }
             }
-            SeasonalSnowLayer(enabled = snowEnabled, phase = snowCycle.phase)
+            }
+            SeasonalSnowLayer(enabled = snowEnabled)
         }
     }
 }
