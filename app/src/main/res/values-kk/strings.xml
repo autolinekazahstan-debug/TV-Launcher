@@ -17,4 +17,6 @@
     <string name="music_services">Музыка және радио</string>
     <string name="no_video_services">Бейне сервистері әлі табылмады</string>
     <string name="no_music_services">Музыкалық қолданбалар әлі табылмады</string>
+    <string name="favorites">Таңдаулылар</string>
+    <string name="quick_access">ЖЫЛДАМ ҚОЛЖЕТІМДІЛІК</string>
 </resources>
