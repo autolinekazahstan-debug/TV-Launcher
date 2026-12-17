@@ -891,8 +891,6 @@ private fun CustomGroupsSection(
                     }
                 }
             }
-            }
-            SeasonalSnowLayer(enabled = snowEnabled)
         }
     }
 }
