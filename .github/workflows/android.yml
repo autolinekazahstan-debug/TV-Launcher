@@ -1,8 +1,6 @@
 name: Android APK
 
 on:
-  push:
-    branches: [ main, feature/custom-app-groups-and-shelves ]
   workflow_dispatch:
 
 permissions:
