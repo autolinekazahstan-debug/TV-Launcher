@@ -120,7 +120,7 @@ class MainActivity : ComponentActivity() {
         }
         val customShelves = mutableStateListOf<LauncherShelf>().apply {
             val saved = LauncherCustomizationStore.loadShelves(preferences)
-            if (saved.isEmpty()) {
+            if (!LauncherCustomizationStore.hasSavedShelves(preferences)) {
                 add(LauncherShelf(
                     id = "shelf_default_apps",
                     title = getString(R.string.default_shelf_title),
@@ -724,7 +724,7 @@ private fun CustomShelvesSection(
                         items(availableApps, key = { it.packageName }) { app ->
                             GroupAppCard(
                                 app,
-                                stringResource(R.string.remove_app).takeIf { false } ?: stringResource(R.string.add_app),
+                                stringResource(R.string.add_app),
                                 { onAddApp(shelf.id, app.packageName) },
                                 { onLaunchApp(app.packageName) }
                             )
