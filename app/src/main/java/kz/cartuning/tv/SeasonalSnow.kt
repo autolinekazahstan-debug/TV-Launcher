@@ -10,7 +10,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -21,12 +20,11 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import kotlin.math.PI
 import kotlin.math.sin
 
-val LocalSnowAccumulation = compositionLocalOf { 0f }
-
-data class SnowCycle(val phase: Float, val accumulation: Float)
+val LocalSnowAccumulation = androidx.compose.runtime.compositionLocalOf { 0f }
 
 @Composable
-fun rememberSnowCycle(enabled: Boolean): SnowCycle {
+fun SeasonalSnowLayer(enabled: Boolean, modifier: Modifier = Modifier) {
+    if (!enabled) return
     val transition = rememberInfiniteTransition(label = "winter-snow")
     val phase by transition.animateFloat(
         initialValue = 0f,
@@ -37,21 +35,6 @@ fun rememberSnowCycle(enabled: Boolean): SnowCycle {
         ),
         label = "snow-cycle"
     )
-    val accumulation = if (!enabled) 0f else when {
-        phase < 0.68f -> (phase / 0.68f).coerceIn(0f, 1f)
-        phase < 0.94f -> (1f - (phase - 0.68f) / 0.26f).coerceIn(0f, 1f)
-        else -> 0f
-    }
-    return SnowCycle(phase, accumulation)
-}
-
-@Composable
-fun SeasonalSnowLayer(
-    enabled: Boolean,
-    phase: Float,
-    modifier: Modifier = Modifier
-) {
-    if (!enabled) return
     Canvas(modifier = modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
@@ -61,18 +44,13 @@ fun SeasonalSnowLayer(
             val speed = 0.18f + (i % 5) * 0.075f
             val y = ((seed * 7.9f + phase * h * speed * 2.8f) % (h + 30f)) - 15f
             val sway = sin((phase * 2.0 * PI + i).toFloat()) * (4f + (i % 4) * 2f)
-            val radius = 1.1f + (i % 3) * 0.65f
             drawCircle(
                 color = Color.White.copy(alpha = 0.24f + (i % 4) * 0.09f),
-                radius = radius,
+                radius = 1.1f + (i % 3) * 0.65f,
                 center = Offset(xBase + sway, y)
             )
         }
-        val accumulation = when {
-            phase < 0.68f -> (phase / 0.68f).coerceIn(0f, 1f)
-            phase < 0.94f -> (1f - (phase - 0.68f) / 0.26f).coerceIn(0f, 1f)
-            else -> 0f
-        }
+        val accumulation = if (phase < 0.68f) phase / 0.68f else if (phase < 0.94f) 1f - (phase - 0.68f) / 0.26f else 0f
         if (accumulation > 0.02f) {
             val driftHeight = 2f + accumulation * 12f
             drawOval(
@@ -81,6 +59,7 @@ fun SeasonalSnowLayer(
                 size = Size(w, driftHeight + 8f)
             )
         }
+        // Santa crosses the lower edge and sweeps away the accumulated snow.
         if (phase in 0.68f..0.94f) {
             val santaProgress = ((phase - 0.68f) / 0.26f).coerceIn(0f, 1f)
             drawSantaWithShovel(Offset(-52f + (w + 104f) * santaProgress, h - 27f), 0.72f)
