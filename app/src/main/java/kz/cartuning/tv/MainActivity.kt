@@ -422,15 +422,15 @@ private fun TvHome(
                         .build(),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize().alpha(0.28f)
+                    modifier = Modifier.fillMaxSize().alpha(0.55f)
                 )
                 Box(
                     modifier = Modifier.fillMaxSize().background(
                         Brush.verticalGradient(
                             colorStops = arrayOf(
-                                0f to Color(0xCC08111B),
-                                0.48f to Color(0xE6101824),
-                                1f to Color(0xF20B1119)
+                                0f to Color(0x8808111B),
+                                0.48f to Color(0xB0101824),
+                                1f to Color(0xD20B1119)
                             )
                         )
                     )
