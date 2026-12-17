@@ -2,6 +2,10 @@
 
 An independent Android TV launcher inspired by the usability patterns of open-source TV launchers. This project is not a fork of Lounge.
 
+## Product plan
+- Product direction: [`docs/PRODUCT_VISION.md`](docs/PRODUCT_VISION.md)
+- Delivery sequence and acceptance criteria: [`docs/ROADMAP.md`](docs/ROADMAP.md)
+
 ## First milestone
 - Native Android launcher entry point
 - Lean Kotlin + Jetpack Compose foundation
