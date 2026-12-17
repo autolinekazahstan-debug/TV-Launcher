@@ -194,6 +194,12 @@ private fun TvHome(
     val recentApps = recentPackages.mapNotNull { appsByPackage[it] }
     val favoriteApps = favoritePackages.mapNotNull { appsByPackage[it] }
     val favoriteSet = favoritePackages.toSet()
+    var archiveFilms by remember { mutableStateOf<List<ArchiveFilm>>(emptyList()) }
+    var archiveLoading by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) {
+        archiveFilms = loadArchiveFilms()
+        archiveLoading = false
+    }
     var searchQuery by remember { mutableStateOf("") }
     var appFilter by remember { mutableStateOf("all") }
     val videoApps = apps.filter { app ->
