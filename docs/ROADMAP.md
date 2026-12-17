@@ -104,6 +104,9 @@ The detailed product and visual source of truth is `docs/PRODUCT_VISION.md`. The
 - Milestone 3 now has initial focus on the home navigation, shared focus styling for navigation pills, visible search focus, custom-group launch focus, and Back handling for clearing search / returning to the top. Physical remote validation is still required.
 - Current app category detection uses package/label substring heuristics; this is a known limitation.
 
+- User-created visible shelves now render on the normal home screen in their saved order; shelf creation/editing controls remain isolated in customization mode. Empty/hidden shelves do not create empty rows.
+- The home customization toggle and video/music empty-state hint now use Russian/Kazakh resources. Full localization audit remains open.
+
 ## Working rules
 - One active development branch for this product; do not scatter related work across feature branches.
 - Keep commits small and attributable to a milestone.
