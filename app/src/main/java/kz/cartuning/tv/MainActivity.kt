@@ -342,6 +342,7 @@ private fun TvHome(
         mutableStateOf(context.getSharedPreferences("launcher_state", android.content.Context.MODE_PRIVATE)
             .getBoolean("winter_snow_enabled", true))
     }
+    val snowCycle = rememberSnowCycle(snowEnabled)
     val recentApps = recentPackages.mapNotNull { appsByPackage[it] }
     val favoriteApps = favoritePackages.mapNotNull { appsByPackage[it] }
     val favoriteSet = favoritePackages.toSet()
@@ -396,7 +397,7 @@ private fun TvHome(
                     )
                 )
         ) {
-            CompositionLocalProvider(LocalSnowAccumulation provides currentSnowAccumulation(snowEnabled)) {
+            CompositionLocalProvider(LocalSnowAccumulation provides snowCycle.accumulation) {
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
@@ -626,6 +627,7 @@ private fun TvHome(
                     }
                 }
             }
+            SeasonalSnowLayer(enabled = snowEnabled, phase = snowCycle.phase)
         }
     }
 }
@@ -1249,6 +1251,7 @@ private fun AppCard(
     onClick: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
+    val snowAccumulation = LocalSnowAccumulation.current
     val shape = RoundedCornerShape(17.dp)
     Column(
         modifier = Modifier
@@ -1270,7 +1273,7 @@ private fun AppCard(
             .focusable()
             .drawWithContent {
                 drawContent()
-                val snow = LocalSnowAccumulation.current
+                val snow = snowAccumulation
                 if (snow > 0.02f) {
                     val capHeight = size.height * 0.045f * snow
                     drawRoundRect(
