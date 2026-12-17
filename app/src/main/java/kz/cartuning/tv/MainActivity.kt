@@ -767,7 +767,7 @@ private fun FavoriteOrderButton(
     var focused by remember { mutableStateOf(false) }
     Box(
         modifier = Modifier
-            .weight(1f)
+            .width(82.dp)
             .height(30.dp)
             .clip(RoundedCornerShape(8.dp))
             .background(if (focused && enabled) Color(0xFF34485B) else Color(0xFF182635))
