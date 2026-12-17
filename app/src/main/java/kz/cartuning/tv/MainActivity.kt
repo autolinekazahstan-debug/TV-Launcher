@@ -445,7 +445,7 @@ private fun TvHome(
                             NavigationPill(stringResource(R.string.video_services), onClick = { goTo(6) })
                             NavigationPill(stringResource(R.string.music_services), onClick = { goTo(7) })
                             NavigationPill(stringResource(R.string.archive_films), onClick = { goTo(8) })
-                            NavigationPill(label = if (customizationMode) "Готово" else "Настроить", selected = customizationMode, onClick = { customizationMode = !customizationMode; scope.launch { listState.animateScrollToItem(3) } })
+                            NavigationPill(label = stringResource(if (customizationMode) R.string.customize_done else R.string.customize_edit), selected = customizationMode, onClick = { customizationMode = !customizationMode; scope.launch { listState.animateScrollToItem(3) } })
                             NavigationPill(
                                 label = when (wallpaperMode) { 1 -> "Фон: Aurora"; 2 -> "Фон: Cinema"; else -> "Фон: Midnight" },
                                 selected = wallpaperMode != 0,
@@ -1274,7 +1274,7 @@ private fun ServiceShelf(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(emptyMessage, color = Color(0xFFB5C1CC), fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                    Text("Установите подходящее приложение, и оно появится здесь автоматически", color = Color(0xFF718194), fontSize = 10.sp)
+                    Text(stringResource(R.string.install_compatible_app_hint), color = Color(0xFF718194), fontSize = 10.sp)
                 }
             }
         } else {
