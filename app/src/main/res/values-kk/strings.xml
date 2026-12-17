@@ -12,4 +12,9 @@
     <string name="history_placeholder">Контент көздері қосылғаннан кейін тарих осында көрсетіледі</string>
     <string name="recommendations">Ұсыныстар</string>
     <string name="recommendations_placeholder">Баптаудан кейін ұсыныстар осында көрсетіледі</string>
+    <string name="nav_home">Басты бет</string>
+    <string name="video_services">Бейне және кино</string>
+    <string name="music_services">Музыка және радио</string>
+    <string name="no_video_services">Бейне сервистері әлі табылмады</string>
+    <string name="no_music_services">Музыкалық қолданбалар әлі табылмады</string>
 </resources>
