@@ -70,4 +70,7 @@
     <string name="shelf_remove_apps">УБРАТЬ ПРИЛОЖЕНИЯ С ПОЛКИ</string>
     <string name="shelf_all_apps_added">Все установленные приложения уже добавлены.</string>
     <string name="no_shelves">Создайте первую полку для своих приложений.</string>
+    <string name="customize_edit">Настроить</string>
+    <string name="customize_done">Готово</string>
+    <string name="install_compatible_app_hint">Установите подходящее приложение, и оно появится здесь автоматически</string>
 </resources>
