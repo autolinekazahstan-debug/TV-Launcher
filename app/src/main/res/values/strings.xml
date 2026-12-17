@@ -50,4 +50,24 @@
     <string name="hero_description">Приложения, кино и музыка. Всё рядом.</string>
     <string name="hero_action">ОТКРЫТЬ ПРИЛОЖЕНИЯ</string>
     <string name="hero_app_count">ПРИЛОЖЕНИЙ: %1$d</string>
+
+    <string name="my_shelves">Мои полки</string>
+    <string name="shelf_customization">КОНСТРУКТОР ГЛАВНОГО ЭКРАНА</string>
+    <string name="default_shelf_title">Мои приложения</string>
+    <string name="new_shelf_name">Название новой полки</string>
+    <string name="create_shelf">СОЗДАТЬ ПОЛКУ</string>
+    <string name="rename_shelf">СОХРАНИТЬ ИМЯ</string>
+    <string name="hide_shelf">СКРЫТЬ</string>
+    <string name="show_shelf">ПОКАЗАТЬ</string>
+    <string name="move_shelf_up">ВЫШЕ</string>
+    <string name="move_shelf_down">НИЖЕ</string>
+    <string name="delete_shelf">УДАЛИТЬ</string>
+    <string name="shelf_app_count">ПРИЛОЖЕНИЙ: %1$d</string>
+    <string name="shelf_visible">НА ГЛАВНОМ ЭКРАНЕ</string>
+    <string name="shelf_hidden_hint">Полка скрыта. Её можно вернуть кнопкой «Показать».</string>
+    <string name="shelf_empty">На этой полке пока нет приложений.</string>
+    <string name="shelf_add_apps">ДОБАВИТЬ ПРИЛОЖЕНИЯ</string>
+    <string name="shelf_remove_apps">УБРАТЬ ПРИЛОЖЕНИЯ С ПОЛКИ</string>
+    <string name="shelf_all_apps_added">Все установленные приложения уже добавлены.</string>
+    <string name="no_shelves">Создайте первую полку для своих приложений.</string>
 </resources>
