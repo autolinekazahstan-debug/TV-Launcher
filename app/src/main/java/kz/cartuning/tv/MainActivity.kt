@@ -1122,7 +1122,7 @@ private fun HeroPanel(appCount: Int, onOpenApps: () -> Unit) {
 }
 
 @Composable
-private fun NavigationPill(label: String, selected: Boolean = false, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun NavigationPill(label: String, selected: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(50)
     Box(
