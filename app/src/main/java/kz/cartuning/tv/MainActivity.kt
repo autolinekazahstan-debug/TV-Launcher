@@ -475,6 +475,56 @@ private fun TvHome(
                     )
                 }
 
+                if (favoriteApps.isNotEmpty()) {
+                    item {
+                        SectionHeading(
+                            title = stringResource(R.string.favorites),
+                            subtitle = stringResource(R.string.quick_access),
+                            accent = true
+                        )
+                        Spacer(Modifier.height(5.dp))
+                        Text(
+                            stringResource(R.string.favorite_order_hint),
+                            color = Color(0xFF8292A3),
+                            fontSize = 10.sp
+                        )
+                        Spacer(Modifier.height(9.dp))
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(15.dp),
+                            contentPadding = PaddingValues(vertical = 4.dp, horizontal = 2.dp)
+                        ) {
+                            items(favoriteApps, key = { it.packageName }) { app ->
+                                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                    AppCard(
+                                        app = app,
+                                        compact = false,
+                                        favorite = true,
+                                        onToggleFavorite = { onToggleFavorite(app.packageName) },
+                                        onClick = { onLaunchApp(app.packageName) }
+                                    )
+                                    if (customizationMode) {
+                                    Row(
+                                        modifier = Modifier.width(172.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(7.dp)
+                                    ) {
+                                        FavoriteOrderButton(
+                                            label = "‹",
+                                            description = stringResource(R.string.move_left),
+                                            enabled = favoritePackages.indexOf(app.packageName) > 0
+                                        ) { onMoveFavorite(app.packageName, -1) }
+                                        FavoriteOrderButton(
+                                            label = "›",
+                                            description = stringResource(R.string.move_right),
+                                            enabled = favoritePackages.indexOf(app.packageName) < favoritePackages.lastIndex
+                                        ) { onMoveFavorite(app.packageName, 1) }
+                                    }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
                 item {
                     if (customizationMode) CustomShelvesSection(
                         shelves = customShelves,
@@ -597,53 +647,7 @@ private fun TvHome(
                     }
                 }
 
-                if (favoriteApps.isNotEmpty()) {
-                    item {
-                        SectionHeading(
-                            title = stringResource(R.string.favorites),
-                            subtitle = stringResource(R.string.quick_access),
-                            accent = true
-                        )
-                        Spacer(Modifier.height(5.dp))
-                        Text(
-                            stringResource(R.string.favorite_order_hint),
-                            color = Color(0xFF8292A3),
-                            fontSize = 10.sp
-                        )
-                        Spacer(Modifier.height(9.dp))
-                        LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(15.dp),
-                            contentPadding = PaddingValues(vertical = 4.dp, horizontal = 2.dp)
-                        ) {
-                            items(favoriteApps, key = { it.packageName }) { app ->
-                                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                                    AppCard(
-                                        app = app,
-                                        compact = false,
-                                        favorite = true,
-                                        onToggleFavorite = { onToggleFavorite(app.packageName) },
-                                        onClick = { onLaunchApp(app.packageName) }
-                                    )
-                                    Row(
-                                        modifier = Modifier.width(172.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(7.dp)
-                                    ) {
-                                        FavoriteOrderButton(
-                                            label = "‹",
-                                            description = stringResource(R.string.move_left),
-                                            enabled = favoritePackages.indexOf(app.packageName) > 0
-                                        ) { onMoveFavorite(app.packageName, -1) }
-                                        FavoriteOrderButton(
-                                            label = "›",
-                                            description = stringResource(R.string.move_right),
-                                            enabled = favoritePackages.indexOf(app.packageName) < favoritePackages.lastIndex
-                                        ) { onMoveFavorite(app.packageName, 1) }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+
 
                 item {
                     Row(
