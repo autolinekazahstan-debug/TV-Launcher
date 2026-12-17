@@ -106,6 +106,7 @@ The detailed product and visual source of truth is `docs/PRODUCT_VISION.md`. The
 
 - User-created visible shelves now render on the normal home screen in their saved order; shelf creation/editing controls remain isolated in customization mode. Empty/hidden shelves do not create empty rows.
 - Seasonal snow, Santa drawing, tile snow caps, the snow toggle, and their animation source file have been removed from the TV launcher. Wallpaper themes and focus animations remain unchanged.
+- Film discovery now uses film-specific Internet Archive artwork for the selected-card backdrop, crossfades the full-screen background on D-pad focus, updates the featured title/year/creator, and opens that exact film from the hero action. Poster cards use larger artwork with crossfade loading; missing images fall back to the card surface.
 - The home customization toggle and video/music empty-state hint now use Russian/Kazakh resources. Full localization audit remains open.
 
 ## Working rules
