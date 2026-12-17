@@ -417,7 +417,9 @@ private fun TvHome(
                         onMoveShelf = onMoveShelf,
                         onAddApp = onAddAppToShelf,
                         onRemoveApp = onRemoveAppFromShelf,
-                        onLaunchApp = onLaunchApp
+                        onLaunchApp = onLaunchApp,
+                        favorites = favoriteSet,
+                        onToggleFavorite = onToggleFavorite
                     )
                 }
 
@@ -599,7 +601,9 @@ private fun CustomShelvesSection(
     onMoveShelf: (String, Int) -> Unit,
     onAddApp: (String, String) -> Unit,
     onRemoveApp: (String, String) -> Unit,
-    onLaunchApp: (String) -> Unit
+    onLaunchApp: (String) -> Unit,
+    favorites: Set<String>,
+    onToggleFavorite: (String) -> Unit
 ) {
     var newTitle by remember { mutableStateOf("") }
     var renameTitle by remember(shelves) { mutableStateOf("") }
@@ -708,8 +712,8 @@ private fun CustomShelvesSection(
                             apps = shelfApps,
                             onLaunchApp = onLaunchApp,
                             compact = true,
-                            favorites = emptySet(),
-                            onToggleFavorite = {}
+                            favorites = favorites,
+                            onToggleFavorite = onToggleFavorite
                         )
                     }
                 } else {
@@ -753,7 +757,7 @@ private fun CustomShelvesSection(
             if (shelfApps.isEmpty()) {
                 Text(stringResource(R.string.shelf_empty), color = Muted, fontSize = 11.sp)
             } else {
-                AppRow(apps = shelfApps, onLaunchApp = onLaunchApp, compact = true, favorites = emptySet(), onToggleFavorite = {})
+                AppRow(apps = shelfApps, onLaunchApp = onLaunchApp, compact = true, favorites = favorites, onToggleFavorite = onToggleFavorite)
             }
         }
     }
