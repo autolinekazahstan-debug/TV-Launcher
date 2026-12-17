@@ -24,9 +24,13 @@ This roadmap is the agreed implementation sequence for the single working branch
 - [ ] Acceptance: verify all operations with a physical D-pad and after force-stop/relaunch.
 
 ## Milestone 3 — Remote-first navigation
-- [ ] Audit D-pad focus order across header, hero, shelves, dialogs, and app library.
-- [ ] Add consistent focused/pressed/disabled states.
-- [ ] Implement predictable Back behavior and context/edit actions.
+- [x] Add a deterministic initial focus target in the home navigation and expose a visible focus treatment on navigation controls.
+- [x] Add visible focus feedback to app-library search and custom-group launch cards.
+- [ ] Audit complete D-pad focus order across every shelf, editor action, and app library on a physical TV target.
+- [x] Add consistent focused states to navigation pills and search; retain the existing gold focus treatment on app cards.
+- [ ] Audit pressed and disabled states across all controls.
+- [x] Back clears an active app search first; otherwise it returns the home list to the top when scrolled down.
+- [ ] Add and validate context/edit actions using the remote.
 - [ ] Test with keyboard/D-pad, not only touch.
 - Acceptance: complete core flow without touchscreen.
 
@@ -63,6 +67,7 @@ This roadmap is the agreed implementation sequence for the single working branch
 - `LauncherShelf` is now connected to the home screen with create/rename/hide/show/delete/reorder and app membership controls; shelf state is persisted in SharedPreferences.
 - First launch seeds one default shelf with the installed app package names. A saved empty shelf list is respected and does not trigger reseeding.
 - The hero/header received an initial visual refresh with localized Russian/Kazakh copy; the broader visual and TV-device focus audit remains in progress.
+- Milestone 3 now has initial focus on the home navigation, shared focus styling for navigation pills, visible search focus, custom-group launch focus, and Back handling for clearing search / returning to the top. Physical remote validation is still required.
 - Current app category detection uses package/label substring heuristics; this is a known limitation.
 
 ## Working rules
