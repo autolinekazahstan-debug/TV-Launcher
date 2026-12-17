@@ -6,7 +6,7 @@ This roadmap is the agreed implementation sequence for the single working branch
 - [x] Record product direction and acceptance criteria.
 - [x] Keep work isolated on the shared development branch.
 - [x] Verify the Android CI workflow and capture a successful baseline debug build (run 50151639055, commit a97a4d9; artifact uploaded).
-- [ ] Add a repeatable smoke-test checklist for Android TV / TV Box.
+- [x] Add a repeatable smoke-test checklist for Android TV / TV Box (`docs/TV_DEVICE_SMOKE_TEST.md`).
 
 ## Milestone 1 — Home screen visual foundation
 - [x] Refresh the header hierarchy and hero proportions, typography, spacing, and branded panel.
