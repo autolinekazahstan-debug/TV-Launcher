@@ -5,7 +5,7 @@ This roadmap is the agreed implementation sequence for the single working branch
 ## Milestone 0 — Baseline and safety
 - [x] Record product direction and acceptance criteria.
 - [x] Keep work isolated on the shared development branch.
-- [ ] Verify the current Android CI workflow and capture a clean baseline build.
+- [x] Verify the Android CI workflow and capture a successful baseline debug build (run 50151639055, commit a97a4d9; artifact uploaded).
 - [ ] Add a repeatable smoke-test checklist for Android TV / TV Box.
 
 ## Milestone 1 — Home screen visual foundation
@@ -69,3 +69,9 @@ This roadmap is the agreed implementation sequence for the single working branch
 - Keep commits small and attributable to a milestone.
 - Fetch the current file and blob SHA before every file replacement.
 - Never report a build as successful without checking the actual workflow result and artifact.
+
+
+### Verified baseline build
+- Workflow run: https://github.com/autolinekazahstan-debug/TV-Launcher/actions/runs/50151639055
+- Source commit: `a97a4d94d81b040a75c397f52de9f9ba93df75b5`
+- Result: build job succeeded; debug APK artifact `CAR-TUNING-KZ-TV-debug` uploaded (16,874,713 bytes; artifact has not been installed on a physical TV device).
