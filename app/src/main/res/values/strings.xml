@@ -26,4 +26,9 @@
     <string name="filter_favorites">Избранное</string>
     <string name="no_matching_apps">Ничего не найдено. Измените запрос или фильтр.</string>
     <string name="apps_count">Найдено: %1$d</string>
+    <string name="archive_films">Фильмы из архива</string>
+    <string name="archive_source">INTERNET ARCHIVE</string>
+    <string name="archive_loading">Загружаем настоящие карточки фильмов…</string>
+    <string name="archive_unavailable">Каталог сейчас недоступен. Проверьте подключение к интернету.</string>
+    <string name="archive_disclaimer">Каталог и права на отдельные материалы принадлежат Internet Archive. Доступность воспроизведения зависит от конкретной записи.</string>
 </resources>
