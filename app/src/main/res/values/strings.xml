@@ -19,4 +19,11 @@
     <string name="no_music_services">Музыкальные приложения пока не найдены</string>
     <string name="favorites">Избранное</string>
     <string name="quick_access">БЫСТРЫЙ ДОСТУП</string>
+    <string name="search_apps">Поиск приложений</string>
+    <string name="filter_all">Все</string>
+    <string name="filter_video">Видео</string>
+    <string name="filter_music">Музыка</string>
+    <string name="filter_favorites">Избранное</string>
+    <string name="no_matching_apps">Ничего не найдено. Измените запрос или фильтр.</string>
+    <string name="apps_count">Найдено: %1$d</string>
 </resources>
