@@ -1,0 +1,71 @@
+# CAR TUNING KZ TV — Delivery Roadmap
+
+This roadmap is the agreed implementation sequence for the single working branch `feature/custom-app-groups-and-shelves`. Keep `main` untouched until the user explicitly approves a reviewed, verified release.
+
+## Milestone 0 — Baseline and safety
+- [x] Record product direction and acceptance criteria.
+- [x] Keep work isolated on the shared development branch.
+- [ ] Verify the current Android CI workflow and capture a clean baseline build.
+- [ ] Add a repeatable smoke-test checklist for Android TV / TV Box.
+
+## Milestone 1 — Home screen visual foundation
+- [ ] Refine header hierarchy, hero proportions, typography, spacing, and card consistency.
+- [ ] Add a genuinely useful status area (local time; weather only if an optional source is later chosen).
+- [ ] Replace generic hero copy with context-aware featured content or a deliberate brand panel.
+- [ ] Ensure no fabricated artwork or fake media metadata.
+- Acceptance: readable at 720p and 1080p, coherent at common TV viewing distances, no clipped focus states.
+
+## Milestone 2 — Shelf constructor
+- [ ] Connect the existing LauncherShelf model and persistence store to the home screen.
+- [ ] Seed sensible default shelves on first launch without overwriting user edits.
+- [ ] Create, rename, hide/show, delete, reorder shelves.
+- [ ] Add/remove installed apps from a shelf.
+- [ ] Persist order and visibility robustly.
+- Acceptance: all operations work with D-pad and survive force-stop/relaunch.
+
+## Milestone 3 — Remote-first navigation
+- [ ] Audit D-pad focus order across header, hero, shelves, dialogs, and app library.
+- [ ] Add consistent focused/pressed/disabled states.
+- [ ] Implement predictable Back behavior and context/edit actions.
+- [ ] Test with keyboard/D-pad, not only touch.
+- Acceptance: complete core flow without touchscreen.
+
+## Milestone 4 — App library and classification
+- [ ] Keep app discovery based on Android launcher/Leanback intents.
+- [ ] Make Video / TV / Music categorization user-correctable.
+- [ ] Improve search and empty states.
+- [ ] Keep favorites and recent apps stable when apps are uninstalled or updated.
+- Acceptance: app categories can be corrected without package-name guesswork.
+
+## Milestone 5 — Media experience
+- [ ] Improve cinema shelf with verified artwork and clear source attribution.
+- [ ] Treat external catalogs as discovery links unless playback rights and playback support are established.
+- [ ] Add optional Android MediaSession now-playing controls where compatible.
+- [ ] Gracefully handle no active session / no network.
+- Acceptance: no dead controls, no misleading playback promises.
+
+## Milestone 6 — Localization and accessibility
+- [ ] Complete Russian and Kazakh strings for every visible control and dialog.
+- [ ] Audit truncation and layout expansion in both languages.
+- [ ] Verify contrast, focus indicators, font scaling, and accessibility labels.
+- Acceptance: no hardcoded user-facing Russian/English text outside localized resources.
+
+## Milestone 7 — Performance, compatibility, release
+- [ ] Test startup, app discovery, scrolling, image loading, and memory use on modest TV boxes.
+- [ ] Verify minimum supported Android version and target-device compatibility.
+- [ ] Run clean debug build and inspect APK artifact metadata.
+- [ ] Produce release notes and direct APK artifact only after successful CI.
+- Acceptance: CI green, artifact present, installation/smoke test completed on a real or emulator TV target.
+
+## Current implementation notes
+- Existing stack: Kotlin, Jetpack Compose, Material 3, Coil, SharedPreferences-backed customization.
+- Existing features observed in code: app discovery, favorites, recents, custom app groups, Internet Archive discovery shelf.
+- Existing `LauncherShelf` model and JSON persistence exist, but are not yet connected to the rendered home screen.
+- Current app category detection uses package/label substring heuristics; this is a known limitation.
+- Current hero panel is a static brand panel; redesign is planned, not yet implemented.
+
+## Working rules
+- One active development branch for this product; do not scatter related work across feature branches.
+- Keep commits small and attributable to a milestone.
+- Fetch the current file and blob SHA before every file replacement.
+- Never report a build as successful without checking the actual workflow result and artifact.
