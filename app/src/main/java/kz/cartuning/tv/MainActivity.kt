@@ -441,10 +441,10 @@ private fun TvHome(
                         Spacer(Modifier.weight(1f))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             NavigationPill(stringResource(R.string.nav_home), selected = true, onClick = { goTo(0) }, modifier = Modifier.focusRequester(homeFocusRequester))
-                            NavigationPill(stringResource(R.string.apps), onClick = { goTo(8) })
-                            NavigationPill(stringResource(R.string.video_services), onClick = { goTo(5) })
-                            NavigationPill(stringResource(R.string.music_services), onClick = { goTo(6) })
-                            NavigationPill(stringResource(R.string.archive_films), onClick = { goTo(7) })
+                            NavigationPill(stringResource(R.string.apps), onClick = { goTo(5) })
+                            NavigationPill(stringResource(R.string.video_services), onClick = { goTo(6) })
+                            NavigationPill(stringResource(R.string.music_services), onClick = { goTo(7) })
+                            NavigationPill(stringResource(R.string.archive_films), onClick = { goTo(8) })
                             NavigationPill(label = if (customizationMode) "Готово" else "Настроить", selected = customizationMode, onClick = { customizationMode = !customizationMode; scope.launch { listState.animateScrollToItem(3) } })
                             NavigationPill(
                                 label = when (wallpaperMode) { 1 -> "Фон: Aurora"; 2 -> "Фон: Cinema"; else -> "Фон: Midnight" },
