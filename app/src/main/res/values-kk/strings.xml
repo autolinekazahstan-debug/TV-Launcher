@@ -31,4 +31,7 @@
     <string name="archive_loading">Фильм карточкалары жүктелуде…</string>
     <string name="archive_unavailable">Каталог қазір қолжетімсіз. Интернет байланысын тексеріңіз.</string>
     <string name="archive_disclaimer">Каталог пен жеке материалдардың құқықтары Internet Archive қорына тиесілі. Ойнату мүмкіндігі әр жазбаға байланысты.</string>
+    <string name="favorite_order_hint">Ретін пульттегі батырмалармен өзгертуге болады</string>
+    <string name="move_left">Алға</string>
+    <string name="move_right">Артқа</string>
 </resources>
