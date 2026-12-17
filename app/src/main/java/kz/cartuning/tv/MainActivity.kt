@@ -124,6 +124,15 @@ class MainActivity : ComponentActivity() {
                     else favoritePackages.add(packageName)
                     preferences.edit().putString("favorite_apps", favoritePackages.joinToString("|")).apply()
                 },
+                onMoveFavorite = { packageName, direction ->
+                    val from = favoritePackages.indexOf(packageName)
+                    val to = from + direction
+                    if (from >= 0 && to in favoritePackages.indices) {
+                        val moved = favoritePackages.removeAt(from)
+                        favoritePackages.add(to, moved)
+                        preferences.edit().putString("favorite_apps", favoritePackages.joinToString("|")).apply()
+                    }
+                },
                 onLaunchApp = { packageName ->
                     val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
                     if (launchIntent != null) {
@@ -186,6 +195,7 @@ private fun TvHome(
     recentPackages: List<String>,
     favoritePackages: List<String>,
     onToggleFavorite: (String) -> Unit,
+    onMoveFavorite: (String, Int) -> Unit,
     onLaunchApp: (String) -> Unit
 ) {
     val appsByPackage = remember(apps) { apps.associateBy { it.packageName } }
@@ -376,8 +386,44 @@ private fun TvHome(
                             subtitle = stringResource(R.string.quick_access),
                             accent = true
                         )
-                        Spacer(Modifier.height(13.dp))
-                        AppRow(apps = favoriteApps, onLaunchApp = onLaunchApp, favorites = favoriteSet, onToggleFavorite = onToggleFavorite)
+                        Spacer(Modifier.height(5.dp))
+                        Text(
+                            stringResource(R.string.favorite_order_hint),
+                            color = Color(0xFF8292A3),
+                            fontSize = 10.sp
+                        )
+                        Spacer(Modifier.height(9.dp))
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(15.dp),
+                            contentPadding = PaddingValues(vertical = 4.dp, horizontal = 2.dp)
+                        ) {
+                            items(favoriteApps, key = { it.packageName }) { app ->
+                                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                    AppCard(
+                                        app = app,
+                                        compact = false,
+                                        favorite = true,
+                                        onToggleFavorite = { onToggleFavorite(app.packageName) },
+                                        onClick = { onLaunchApp(app.packageName) }
+                                    )
+                                    Row(
+                                        modifier = Modifier.width(172.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(7.dp)
+                                    ) {
+                                        FavoriteOrderButton(
+                                            label = "‹",
+                                            description = stringResource(R.string.move_left),
+                                            enabled = favoritePackages.indexOf(app.packageName) > 0
+                                        ) { onMoveFavorite(app.packageName, -1) }
+                                        FavoriteOrderButton(
+                                            label = "›",
+                                            description = stringResource(R.string.move_right),
+                                            enabled = favoritePackages.indexOf(app.packageName) < favoritePackages.lastIndex
+                                        ) { onMoveFavorite(app.packageName, 1) }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -707,6 +753,40 @@ private fun AppCard(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             fontWeight = if (focused) FontWeight.Bold else FontWeight.Medium
+        )
+    }
+}
+
+@Composable
+private fun FavoriteOrderButton(
+    label: String,
+    description: String,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    var focused by remember { mutableStateOf(false) }
+    Box(
+        modifier = Modifier
+            .weight(1f)
+            .height(30.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(if (focused && enabled) Color(0xFF34485B) else Color(0xFF182635))
+            .border(
+                if (focused) 1.5.dp else 1.dp,
+                if (focused) Gold else Color(0xFF344454),
+                RoundedCornerShape(8.dp)
+            )
+            .onFocusChanged { focused = it.isFocused }
+            .then(if (enabled) Modifier.clickable(onClick = onClick).focusable() else Modifier)
+            .padding(horizontal = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "$label  $description",
+            color = if (enabled) Color.White else Color(0xFF596777),
+            fontSize = 9.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1
         )
     }
 }
