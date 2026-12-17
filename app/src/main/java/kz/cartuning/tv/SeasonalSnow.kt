@@ -38,21 +38,21 @@ fun SeasonalSnowLayer(enabled: Boolean, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
-        for (i in 0 until 58) {
+        for (i in 0 until 96) {
             val seed = i * 73.17f
             val xBase = (seed * 19.37f) % w
-            val speed = 0.18f + (i % 5) * 0.075f
-            val y = ((seed * 7.9f + phase * h * speed * 2.8f) % (h + 30f)) - 15f
+            val speed = 0.24f + (i % 5) * 0.095f
+            val y = ((seed * 7.9f + phase * h * speed * 3.2f) % (h + 42f)) - 21f
             val sway = sin((phase * 2.0 * PI + i).toFloat()) * (4f + (i % 4) * 2f)
             drawCircle(
-                color = Color.White.copy(alpha = 0.24f + (i % 4) * 0.09f),
-                radius = 1.1f + (i % 3) * 0.65f,
+                color = Color.White.copy(alpha = 0.42f + (i % 4) * 0.12f),
+                radius = 1.7f + (i % 4) * 0.8f,
                 center = Offset(xBase + sway, y)
             )
         }
-        val accumulation = if (phase < 0.68f) phase / 0.68f else if (phase < 0.94f) 1f - (phase - 0.68f) / 0.26f else 0f
+        val accumulation = if (phase < 0.70f) phase / 0.70f else if (phase < 0.97f) 1f - (phase - 0.70f) / 0.27f else 0f
         if (accumulation > 0.02f) {
-            val driftHeight = 2f + accumulation * 12f
+            val driftHeight = 3f + accumulation * 20f
             drawOval(
                 color = Color(0xDDEAF4FF),
                 topLeft = Offset(0f, h - driftHeight),
@@ -60,9 +60,9 @@ fun SeasonalSnowLayer(enabled: Boolean, modifier: Modifier = Modifier) {
             )
         }
         // Santa crosses the lower edge and sweeps away the accumulated snow.
-        if (phase in 0.68f..0.94f) {
-            val santaProgress = ((phase - 0.68f) / 0.26f).coerceIn(0f, 1f)
-            drawSantaWithShovel(Offset(-52f + (w + 104f) * santaProgress, h - 27f), 0.72f)
+        if (phase in 0.70f..0.97f) {
+            val santaProgress = ((phase - 0.70f) / 0.27f).coerceIn(0f, 1f)
+            drawSantaWithShovel(Offset(-70f + (w + 140f) * santaProgress, h - 42f), 1.35f)
         }
     }
 }
