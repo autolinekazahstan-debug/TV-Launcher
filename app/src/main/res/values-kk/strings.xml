@@ -19,4 +19,11 @@
     <string name="no_music_services">Музыкалық қолданбалар әлі табылмады</string>
     <string name="favorites">Таңдаулылар</string>
     <string name="quick_access">ЖЫЛДАМ ҚОЛЖЕТІМДІЛІК</string>
+    <string name="search_apps">Қолданбаларды іздеу</string>
+    <string name="filter_all">Барлығы</string>
+    <string name="filter_video">Бейне</string>
+    <string name="filter_music">Музыка</string>
+    <string name="filter_favorites">Таңдаулылар</string>
+    <string name="no_matching_apps">Ештеңе табылмады. Іздеу сұрауын немесе сүзгіні өзгертіңіз.</string>
+    <string name="apps_count">Табылды: %1$d</string>
 </resources>
