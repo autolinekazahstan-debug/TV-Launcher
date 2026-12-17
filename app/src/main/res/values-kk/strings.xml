@@ -44,4 +44,10 @@
     <string name="group_empty">Бұл топта әзірге қолданбалар жоқ.</string>
     <string name="add_app">ҚОЛДАНБА ҚОСУ</string>
     <string name="remove_app">АЛЫП ТАСТАУ</string>
+    <string name="header_tagline">SMART ENTERTAINMENT</string>
+    <string name="hero_eyebrow">CAR TUNING KZ · МЕДИАОРТАЛЫҚ</string>
+    <string name="hero_headline">СЕНІҢ МЕДИА ӘЛЕМІҢ\nБІР ЭКРАНДА</string>
+    <string name="hero_description">Қолданбалар, кино және музыка. Бәрі осында.</string>
+    <string name="hero_action">ҚОЛДАНБАЛАРДЫ АШУ</string>
+    <string name="hero_app_count">ҚОЛДАНБАЛАР: %1$d</string>
 </resources>
