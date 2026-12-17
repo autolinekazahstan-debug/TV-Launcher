@@ -11,6 +11,8 @@ Run this checklist on the exact APK produced by the workflow before calling a mi
 ## Remote / D-pad navigation
 - [ ] Move through the header, hero action, shelf controls, app cards, and library using only the remote.
 - [ ] Confirm focused cards and pills have a visible gold focus indicator.
+- [ ] Confirm the Home navigation item receives initial focus after launch.
+- [ ] Focus app search, enter text with the remote keyboard, press Back once to clear the query, and press Back again while scrolled down to return to the top.
 - [ ] Press OK on an app card and confirm the intended app launches.
 - [ ] Use Back from a launched app and confirm the launcher returns normally.
 - [ ] Confirm no focused control is clipped at the screen edges.
