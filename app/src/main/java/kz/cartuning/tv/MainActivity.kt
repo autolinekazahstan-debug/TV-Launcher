@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -28,6 +29,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -320,6 +323,7 @@ private fun TvHome(
     val appsByPackage = remember(apps) { apps.associateBy { it.packageName } }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
+    val homeFocusRequester = remember { FocusRequester() }
     val recentApps = recentPackages.mapNotNull { appsByPackage[it] }
     val favoriteApps = favoritePackages.mapNotNull { appsByPackage[it] }
     val favoriteSet = favoritePackages.toSet()
@@ -352,6 +356,13 @@ private fun TvHome(
         queryMatches && categoryMatches
     }
     val goTo: (Int) -> Unit = { index -> scope.launch { listState.animateScrollToItem(index) } }
+
+    BackHandler(enabled = searchQuery.isNotEmpty() || listState.firstVisibleItemIndex > 0) {
+        if (searchQuery.isNotEmpty()) searchQuery = ""
+        else scope.launch { listState.animateScrollToItem(0) }
+    }
+
+    LaunchedEffect(Unit) { homeFocusRequester.requestFocus() }
 
     MaterialTheme {
         Box(
@@ -390,7 +401,7 @@ private fun TvHome(
                         }
                         Spacer(Modifier.weight(1f))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            NavigationPill(stringResource(R.string.nav_home), selected = true, onClick = { goTo(0) })
+                            NavigationPill(stringResource(R.string.nav_home), selected = true, onClick = { goTo(0) }, modifier = Modifier.focusRequester(homeFocusRequester))
                             NavigationPill(stringResource(R.string.apps), onClick = { goTo(4) })
                             NavigationPill(stringResource(R.string.video_services), onClick = { goTo(5) })
                             NavigationPill(stringResource(R.string.music_services), onClick = { goTo(6) })
@@ -447,11 +458,12 @@ private fun TvHome(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        var searchFocused by remember { mutableStateOf(false) }
                         Box(
                             modifier = Modifier.weight(1f).height(42.dp)
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(Color(0xFF182635))
-                                .border(1.dp, Color(0xFF40566A), RoundedCornerShape(12.dp))
+                                .border(1.dp, if (searchFocused) Gold else Color(0xFF40566A), RoundedCornerShape(12.dp))
                                 .padding(horizontal = 14.dp),
                             contentAlignment = Alignment.CenterStart
                         ) {
@@ -464,7 +476,7 @@ private fun TvHome(
                                     fontSize = 14.sp
                                 ),
                                 cursorBrush = androidx.compose.ui.graphics.SolidColor(Gold),
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.fillMaxWidth().onFocusChanged { searchFocused = it.isFocused }
                             ) { innerTextField ->
                                 if (searchQuery.isEmpty()) {
                                     Text(stringResource(R.string.search_apps), color = Color(0xFF8190A1), fontSize = 13.sp)
@@ -860,15 +872,19 @@ private fun GroupAppCard(
     onClick: () -> Unit,
     onLaunch: () -> Unit
 ) {
+    var launchFocused by remember { mutableStateOf(false) }
+    val cardShape = RoundedCornerShape(13.dp)
     Column(
-        modifier = Modifier.width(132.dp).clip(RoundedCornerShape(13.dp))
+        modifier = Modifier.width(132.dp).clip(cardShape)
             .background(Color(0xFF172331))
-            .border(1.dp, Color(0xFF344454), RoundedCornerShape(13.dp))
+            .border(if (launchFocused) 2.dp else 1.dp, if (launchFocused) Gold else Color(0xFF344454), cardShape)
             .padding(9.dp),
         verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().clickable(onClick = onLaunch).focusable(),
+            modifier = Modifier.fillMaxWidth()
+                .onFocusChanged { launchFocused = it.isFocused }
+                .clickable(onClick = onLaunch).focusable(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Image(bitmap = app.icon.asImageBitmap(), contentDescription = app.label,
@@ -1106,11 +1122,12 @@ private fun HeroPanel(appCount: Int, onOpenApps: () -> Unit) {
 }
 
 @Composable
-private fun NavigationPill(label: String, selected: Boolean = false, onClick: () -> Unit) {
+private fun NavigationPill(label: String, selected: Boolean = false, onClick: () -> Unit, modifier: Modifier = Modifier) {
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(50)
     Box(
         modifier = Modifier
+            .then(modifier)
             .clip(shape)
             .background(if (selected || focused) Color(0xFF2C3D4E) else Color.Transparent)
             .border(if (focused) 1.5.dp else if (selected) 1.dp else 0.dp, if (focused) Gold else Color(0xFF526477), shape)
