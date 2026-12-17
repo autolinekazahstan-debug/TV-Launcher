@@ -47,20 +47,24 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val apps = loadInstalledApps()
+        val preferences = getSharedPreferences("launcher_state", MODE_PRIVATE)
         val recentPackages = mutableStateListOf<String>().apply {
-            addAll(
-                getSharedPreferences("launcher_state", MODE_PRIVATE)
-                    .getString("recent_apps", "")
-                    .orEmpty()
-                    .split("|")
-                    .filter { it.isNotBlank() }
-            )
+            addAll(preferences.getString("recent_apps", "").orEmpty().split("|").filter { it.isNotBlank() })
+        }
+        val favoritePackages = mutableStateListOf<String>().apply {
+            addAll(preferences.getString("favorite_apps", "").orEmpty().split("|").filter { it.isNotBlank() })
         }
 
         setContent {
             TvHome(
                 apps = apps,
                 recentPackages = recentPackages,
+                favoritePackages = favoritePackages,
+                onToggleFavorite = { packageName ->
+                    if (favoritePackages.contains(packageName)) favoritePackages.remove(packageName)
+                    else favoritePackages.add(packageName)
+                    preferences.edit().putString("favorite_apps", favoritePackages.joinToString("|")).apply()
+                },
                 onLaunchApp = { packageName ->
                     val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
                     if (launchIntent != null) {
@@ -121,12 +125,16 @@ private val Muted = Color(0xFF9BA9B9)
 private fun TvHome(
     apps: List<InstalledApp>,
     recentPackages: List<String>,
+    favoritePackages: List<String>,
+    onToggleFavorite: (String) -> Unit,
     onLaunchApp: (String) -> Unit
 ) {
     val appsByPackage = remember(apps) { apps.associateBy { it.packageName } }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val recentApps = recentPackages.mapNotNull { appsByPackage[it] }
+    val favoriteApps = favoritePackages.mapNotNull { appsByPackage[it] }
+    val favoriteSet = remember(favoritePackages) { favoritePackages.toSet() }
     val videoApps = apps.filter { app ->
         val key = (app.packageName + " " + app.label).lowercase()
         listOf("youtube", "netflix", "kinopoisk", "ivi", "okko", "wink", "primevideo", "plex", "rutube", "vlc").any { key.contains(it) }
@@ -189,6 +197,18 @@ private fun TvHome(
                     )
                 }
 
+                if (favoriteApps.isNotEmpty()) {
+                    item {
+                        SectionHeading(
+                            title = stringResource(R.string.favorites),
+                            subtitle = stringResource(R.string.quick_access),
+                            accent = true
+                        )
+                        Spacer(Modifier.height(13.dp))
+                        AppRow(apps = favoriteApps, onLaunchApp = onLaunchApp, favorites = favoriteSet, onToggleFavorite = onToggleFavorite)
+                    }
+                }
+
                 item {
                     SectionHeading(
                         title = stringResource(R.string.apps),
@@ -199,7 +219,7 @@ private fun TvHome(
                     if (apps.isEmpty()) {
                         EmptyAppsPanel(stringResource(R.string.no_apps))
                     } else {
-                        AppRow(apps = apps, onLaunchApp = onLaunchApp)
+                        AppRow(apps = apps, onLaunchApp = onLaunchApp, favorites = favoriteSet, onToggleFavorite = onToggleFavorite)
                     }
                 }
 
@@ -209,6 +229,8 @@ private fun TvHome(
                         subtitle = "VIDEO",
                         apps = videoApps,
                         emptyMessage = stringResource(R.string.no_video_services),
+                        favorites = favoriteSet,
+                        onToggleFavorite = onToggleFavorite,
                         onLaunchApp = onLaunchApp
                     )
                 }
@@ -219,6 +241,8 @@ private fun TvHome(
                         subtitle = "AUDIO",
                         apps = musicApps,
                         emptyMessage = stringResource(R.string.no_music_services),
+                        favorites = favoriteSet,
+                        onToggleFavorite = onToggleFavorite,
                         onLaunchApp = onLaunchApp
                     )
                 }
@@ -230,7 +254,7 @@ private fun TvHome(
                             subtitle = "QUICK ACCESS"
                         )
                         Spacer(Modifier.height(13.dp))
-                        AppRow(apps = recentApps, onLaunchApp = onLaunchApp, compact = true)
+                        AppRow(apps = recentApps, onLaunchApp = onLaunchApp, compact = true, favorites = favoriteSet, onToggleFavorite = onToggleFavorite)
                     }
                 }
 
@@ -355,6 +379,8 @@ private fun ServiceShelf(
     subtitle: String,
     apps: List<InstalledApp>,
     emptyMessage: String,
+    favorites: Set<String>,
+    onToggleFavorite: (String) -> Unit,
     onLaunchApp: (String) -> Unit
 ) {
     Column {
@@ -377,7 +403,7 @@ private fun ServiceShelf(
                 }
             }
         } else {
-            AppRow(apps = apps, onLaunchApp = onLaunchApp, compact = true)
+            AppRow(apps = apps, onLaunchApp = onLaunchApp, compact = true, favorites = favorites, onToggleFavorite = onToggleFavorite)
         }
     }
 }
@@ -397,20 +423,34 @@ private fun SectionHeading(title: String, subtitle: String, accent: Boolean = fa
 private fun AppRow(
     apps: List<InstalledApp>,
     onLaunchApp: (String) -> Unit,
-    compact: Boolean = false
+    compact: Boolean = false,
+    favorites: Set<String>,
+    onToggleFavorite: (String) -> Unit
 ) {
     LazyRow(
         horizontalArrangement = Arrangement.spacedBy(15.dp),
         contentPadding = PaddingValues(vertical = 4.dp, horizontal = 2.dp)
     ) {
         items(apps, key = { it.packageName }) { app ->
-            AppCard(app = app, compact = compact, onClick = { onLaunchApp(app.packageName) })
+            AppCard(
+                app = app,
+                compact = compact,
+                favorite = favorites.contains(app.packageName),
+                onToggleFavorite = { onToggleFavorite(app.packageName) },
+                onClick = { onLaunchApp(app.packageName) }
+            )
         }
     }
 }
 
 @Composable
-private fun AppCard(app: InstalledApp, compact: Boolean, onClick: () -> Unit) {
+private fun AppCard(
+    app: InstalledApp,
+    compact: Boolean,
+    favorite: Boolean,
+    onToggleFavorite: () -> Unit,
+    onClick: () -> Unit
+) {
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(17.dp)
     Column(
@@ -442,9 +482,12 @@ private fun AppCard(app: InstalledApp, compact: Boolean, onClick: () -> Unit) {
                 modifier = Modifier.size(if (compact) 37.dp else 43.dp).clip(RoundedCornerShape(10.dp))
             )
             Spacer(Modifier.weight(1f))
-            if (focused) {
-                Box(Modifier.size(7.dp).clip(CircleShape).background(Gold))
-            }
+            Text(
+                text = if (favorite) "★" else "☆",
+                color = if (favorite) Gold else Color(0xFF8292A3),
+                fontSize = 20.sp,
+                modifier = Modifier.clickable(onClick = onToggleFavorite).focusable()
+            )
         }
         Text(
             text = app.label,
