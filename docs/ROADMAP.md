@@ -9,19 +9,19 @@ This roadmap is the agreed implementation sequence for the single working branch
 - [ ] Add a repeatable smoke-test checklist for Android TV / TV Box.
 
 ## Milestone 1 — Home screen visual foundation
-- [ ] Refine header hierarchy, hero proportions, typography, spacing, and card consistency.
+- [x] Refresh the header hierarchy and hero proportions, typography, spacing, and branded panel.
 - [ ] Add a genuinely useful status area (local time; weather only if an optional source is later chosen).
-- [ ] Replace generic hero copy with context-aware featured content or a deliberate brand panel.
-- [ ] Ensure no fabricated artwork or fake media metadata.
+- [x] Replace generic hero copy with a deliberate CAR TUNING KZ brand panel.
+- [x] Keep the hero free of fabricated artwork or fake media metadata.
 - Acceptance: readable at 720p and 1080p, coherent at common TV viewing distances, no clipped focus states.
 
 ## Milestone 2 — Shelf constructor
-- [ ] Connect the existing LauncherShelf model and persistence store to the home screen.
-- [ ] Seed sensible default shelves on first launch without overwriting user edits.
-- [ ] Create, rename, hide/show, delete, reorder shelves.
-- [ ] Add/remove installed apps from a shelf.
-- [ ] Persist order and visibility robustly.
-- Acceptance: all operations work with D-pad and survive force-stop/relaunch.
+- [x] Connect the existing LauncherShelf model and persistence store to the home screen.
+- [x] Seed a sensible default shelf on first launch without overwriting saved or intentionally empty user configurations.
+- [x] Implement create, rename, hide/show, delete, and reorder actions.
+- [x] Implement adding/removing installed apps from a shelf.
+- [x] Persist shelf order, visibility, names, and app membership in SharedPreferences.
+- [ ] Acceptance: verify all operations with a physical D-pad and after force-stop/relaunch.
 
 ## Milestone 3 — Remote-first navigation
 - [ ] Audit D-pad focus order across header, hero, shelves, dialogs, and app library.
@@ -60,9 +60,10 @@ This roadmap is the agreed implementation sequence for the single working branch
 ## Current implementation notes
 - Existing stack: Kotlin, Jetpack Compose, Material 3, Coil, SharedPreferences-backed customization.
 - Existing features observed in code: app discovery, favorites, recents, custom app groups, Internet Archive discovery shelf.
-- Existing `LauncherShelf` model and JSON persistence exist, but are not yet connected to the rendered home screen.
+- `LauncherShelf` is now connected to the home screen with create/rename/hide/show/delete/reorder and app membership controls; shelf state is persisted in SharedPreferences.
+- First launch seeds one default shelf with the installed app package names. A saved empty shelf list is respected and does not trigger reseeding.
+- The hero/header received an initial visual refresh with localized Russian/Kazakh copy; the broader visual and TV-device focus audit remains in progress.
 - Current app category detection uses package/label substring heuristics; this is a known limitation.
-- Current hero panel is a static brand panel; redesign is planned, not yet implemented.
 
 ## Working rules
 - One active development branch for this product; do not scatter related work across feature branches.
