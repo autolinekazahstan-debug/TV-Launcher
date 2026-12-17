@@ -115,10 +115,43 @@ class MainActivity : ComponentActivity() {
         val favoritePackages = mutableStateListOf<String>().apply {
             addAll(preferences.getString("favorite_apps", "").orEmpty().split("|").filter { it.isNotBlank() })
         }
+        val customGroups = mutableStateListOf<LauncherGroup>().apply {
+            addAll(LauncherCustomizationStore.loadGroups(preferences))
+        }
 
         setContent {
             TvHome(
                 apps = installedApps,
+                customGroups = customGroups,
+                onCreateGroup = { title ->
+                    val cleanTitle = title.trim()
+                    if (cleanTitle.isNotEmpty() && customGroups.none { it.title.equals(cleanTitle, ignoreCase = true) }) {
+                        customGroups.add(LauncherGroup("group_" + System.currentTimeMillis().toString(), cleanTitle, emptyList()))
+                        LauncherCustomizationStore.saveGroups(preferences, customGroups)
+                    }
+                },
+                onDeleteGroup = { groupId ->
+                    customGroups.removeAll { it.id == groupId }
+                    LauncherCustomizationStore.saveGroups(preferences, customGroups)
+                },
+                onAddAppToGroup = { groupId, packageName ->
+                    val index = customGroups.indexOfFirst { it.id == groupId }
+                    if (index >= 0) {
+                        val group = customGroups[index]
+                        if (packageName !in group.packageNames) {
+                            customGroups[index] = group.copy(packageNames = group.packageNames + packageName)
+                            LauncherCustomizationStore.saveGroups(preferences, customGroups)
+                        }
+                    }
+                },
+                onRemoveAppFromGroup = { groupId, packageName ->
+                    val index = customGroups.indexOfFirst { it.id == groupId }
+                    if (index >= 0) {
+                        val group = customGroups[index]
+                        customGroups[index] = group.copy(packageNames = group.packageNames - packageName)
+                        LauncherCustomizationStore.saveGroups(preferences, customGroups)
+                    }
+                },
                 recentPackages = recentPackages,
                 favoritePackages = favoritePackages,
                 onToggleFavorite = { packageName ->
@@ -200,6 +233,11 @@ private val Muted = Color(0xFF9BA9B9)
 @Composable
 private fun TvHome(
     apps: List<InstalledApp>,
+    customGroups: List<LauncherGroup>,
+    onCreateGroup: (String) -> Unit,
+    onDeleteGroup: (String) -> Unit,
+    onAddAppToGroup: (String, String) -> Unit,
+    onRemoveAppFromGroup: (String, String) -> Unit,
     recentPackages: List<String>,
     favoritePackages: List<String>,
     onToggleFavorite: (String) -> Unit,
@@ -292,6 +330,18 @@ private fun TvHome(
                     HeroPanel(
                         appCount = apps.size,
                         onOpenApps = { goTo(2) }
+                    )
+                }
+
+                item {
+                    CustomGroupsSection(
+                        groups = customGroups,
+                        apps = apps,
+                        onCreateGroup = onCreateGroup,
+                        onDeleteGroup = onDeleteGroup,
+                        onAddAppToGroup = onAddAppToGroup,
+                        onRemoveAppFromGroup = onRemoveAppFromGroup,
+                        onLaunchApp = onLaunchApp
                     )
                 }
 
@@ -447,6 +497,122 @@ private fun TvHome(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun CustomGroupsSection(
+    groups: List<LauncherGroup>,
+    apps: List<InstalledApp>,
+    onCreateGroup: (String) -> Unit,
+    onDeleteGroup: (String) -> Unit,
+    onAddAppToGroup: (String, String) -> Unit,
+    onRemoveAppFromGroup: (String, String) -> Unit,
+    onLaunchApp: (String) -> Unit
+) {
+    var newGroupTitle by remember { mutableStateOf("") }
+    var selectedGroupId by remember(groups) { mutableStateOf(groups.firstOrNull()?.id.orEmpty()) }
+    val selectedGroup = groups.firstOrNull { it.id == selectedGroupId }
+    val appsByPackage = remember(apps) { apps.associateBy { it.packageName } }
+    val groupApps = selectedGroup?.packageNames.orEmpty().mapNotNull { appsByPackage[it] }
+    val availableApps = apps.filter { it.packageName !in selectedGroup?.packageNames.orEmpty() }
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionHeading(title = "МОИ ГРУППЫ", subtitle = "НАСТРОЙКА ЭКРАНА", accent = true)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier.weight(1f).height(42.dp)
+                    .clip(RoundedCornerShape(11.dp))
+                    .background(Color(0xFF182635))
+                    .border(1.dp, Color(0xFF40566A), RoundedCornerShape(11.dp))
+                    .padding(horizontal = 13.dp),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                BasicTextField(
+                    value = newGroupTitle,
+                    onValueChange = { newGroupTitle = it },
+                    singleLine = true,
+                    textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 13.sp),
+                    cursorBrush = androidx.compose.ui.graphics.SolidColor(Gold),
+                    modifier = Modifier.fillMaxWidth()
+                ) { inner ->
+                    if (newGroupTitle.isBlank()) Text("Название новой группы", color = Muted, fontSize = 12.sp)
+                    inner()
+                }
+            }
+            NavigationPill("СОЗДАТЬ ГРУППУ") {
+                val title = newGroupTitle.trim()
+                if (title.isNotEmpty()) {
+                    onCreateGroup(title)
+                    newGroupTitle = ""
+                }
+            }
+        }
+
+        if (groups.isEmpty()) {
+            Text("Создайте группу, например «Кино», «IPTV» или «Игры».", color = Muted, fontSize = 12.sp)
+        } else {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(groups, key = { it.id }) { group ->
+                    NavigationPill(group.title, selected = group.id == selectedGroupId) {
+                        selectedGroupId = group.id
+                    }
+                }
+            }
+            selectedGroup?.let { group ->
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("${group.title} · ${groupApps.size} приложений", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.weight(1f))
+                    NavigationPill("УДАЛИТЬ ГРУППУ") { onDeleteGroup(group.id) }
+                }
+                if (groupApps.isNotEmpty()) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        items(groupApps, key = { it.packageName }) { app ->
+                            GroupAppCard(app, "УБРАТЬ", { onRemoveAppFromGroup(group.id, app.packageName) }, { onLaunchApp(app.packageName) })
+                        }
+                    }
+                } else {
+                    Text("В этой группе пока нет приложений.", color = Muted, fontSize = 11.sp)
+                }
+                Text("Добавить приложение", color = Color(0xFFB8C5D1), fontSize = 11.sp)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(availableApps, key = { it.packageName }) { app ->
+                        GroupAppCard(app, "ДОБАВИТЬ", { onAddAppToGroup(group.id, app.packageName) }, { onLaunchApp(app.packageName) })
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GroupAppCard(
+    app: InstalledApp,
+    actionLabel: String,
+    onClick: () -> Unit,
+    onLaunch: () -> Unit
+) {
+    Column(
+        modifier = Modifier.width(132.dp).clip(RoundedCornerShape(13.dp))
+            .background(Color(0xFF172331))
+            .border(1.dp, Color(0xFF344454), RoundedCornerShape(13.dp))
+            .padding(9.dp),
+        verticalArrangement = Arrangement.spacedBy(7.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().clickable(onClick = onLaunch).focusable(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Image(bitmap = app.icon.asImageBitmap(), contentDescription = app.label,
+                modifier = Modifier.size(30.dp).clip(RoundedCornerShape(7.dp)))
+            Spacer(Modifier.width(7.dp))
+            Text(app.label, color = Color.White, fontSize = 10.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        NavigationPill(actionLabel, onClick = onClick)
     }
 }
 
