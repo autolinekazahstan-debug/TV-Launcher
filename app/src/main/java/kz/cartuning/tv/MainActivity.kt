@@ -313,7 +313,7 @@ private fun TvHome(
                                 fontWeight = FontWeight.ExtraBold,
                                 letterSpacing = 1.8.sp
                             )
-                            Text("SMART ENTERTAINMENT", color = Color(0xFF8190A1), fontSize = 9.sp, letterSpacing = 2.5.sp)
+                            Text(stringResource(R.string.header_tagline), color = Color(0xFF8190A1), fontSize = 9.sp, letterSpacing = 2.2.sp)
                         }
                         Spacer(Modifier.weight(1f))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -711,11 +711,15 @@ private fun HeroPanel(appCount: Int, onOpenApps: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(232.dp)
+            .height(252.dp)
             .clip(shape)
             .background(
                 Brush.horizontalGradient(
-                    listOf(Color(0xFF263B4E), Color(0xFF172737), Color(0xFF101B28))
+                    colorStops = arrayOf(
+                        0f to Color(0xFF263B4E),
+                        0.52f to Color(0xFF192A3A),
+                        1f to Color(0xFF101A27)
+                    )
                 )
             )
             .border(1.dp, Color(0xFF40566A), shape)
@@ -723,8 +727,8 @@ private fun HeroPanel(appCount: Int, onOpenApps: () -> Unit) {
         Box(
             modifier = Modifier
                 .align(Alignment.CenterEnd)
-                .size(300.dp)
-                .offset(x = 35.dp, y = 35.dp)
+                .size(330.dp)
+                .offset(x = 72.dp, y = 18.dp)
                 .clip(CircleShape)
                 .background(
                     Brush.radialGradient(
@@ -735,52 +739,103 @@ private fun HeroPanel(appCount: Int, onOpenApps: () -> Unit) {
         Box(
             modifier = Modifier
                 .align(Alignment.CenterEnd)
-                .padding(end = 65.dp)
-                .size(154.dp)
+                .padding(end = 74.dp)
+                .size(174.dp)
                 .border(1.dp, Color(0x557D9BAE), CircleShape)
         )
         Box(
             modifier = Modifier
                 .align(Alignment.CenterEnd)
-                .padding(end = 88.dp)
-                .size(108.dp)
+                .padding(end = 99.dp)
+                .size(124.dp)
                 .border(1.dp, Color(0x447D9BAE), CircleShape)
         )
-        Column(
-            modifier = Modifier.fillMaxHeight().padding(start = 34.dp, top = 27.dp, bottom = 27.dp),
-            verticalArrangement = Arrangement.SpaceBetween
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .padding(end = 140.dp)
+                .size(42.dp)
+                .clip(CircleShape)
+                .background(Gold),
+            contentAlignment = Alignment.Center
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                Text("ВАШ ЭКРАН. ВАШИ ПРАВИЛА.", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                Text(
-                    "Развлечения\nв одном месте",
-                    color = Color.White,
-                    fontSize = 32.sp,
-                    lineHeight = 36.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    "Любимые приложения всегда под рукой",
-                    color = Color(0xFFB8C5D1),
-                    fontSize = 14.sp
-                )
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(11.dp))
-                        .background(if (focused) Color(0xFFFFD47A) else Gold)
-                        .onFocusChanged { focused = it.isFocused }
-                        .clickable(onClick = onOpenApps)
-                        .focusable()
-                        .padding(horizontal = 19.dp, vertical = 11.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("ОТКРЫТЬ ПРИЛОЖЕНИЯ", color = Color(0xFF18212B), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.6.sp)
-                    Spacer(Modifier.width(9.dp))
-                    Text("›", color = Color(0xFF18212B), fontSize = 19.sp, fontWeight = FontWeight.Bold)
+            Text("▶", color = Color(0xFF172331), fontSize = 17.sp, fontWeight = FontWeight.Black)
+        }
+        Row(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .fillMaxHeight()
+                .padding(start = 32.dp, top = 25.dp, bottom = 25.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .width(3.dp)
+                    .fillMaxHeight(0.78f)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(Gold)
+            )
+            Spacer(Modifier.width(22.dp))
+            Column(
+                modifier = Modifier.fillMaxHeight(),
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Text(
+                        stringResource(R.string.hero_eyebrow),
+                        color = Gold,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 2.sp
+                    )
+                    Text(
+                        stringResource(R.string.hero_headline),
+                        color = Color.White,
+                        fontSize = 30.sp,
+                        lineHeight = 35.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        stringResource(R.string.hero_description),
+                        color = Color(0xFFB8C5D1),
+                        fontSize = 13.sp
+                    )
                 }
-                Text("$appCount приложений", color = Color(0xFFAAB8C6), fontSize = 12.sp)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(11.dp))
+                            .background(if (focused) Color(0xFFFFD47A) else Gold)
+                            .border(
+                                width = if (focused) 2.dp else 0.dp,
+                                color = Color.White.copy(alpha = if (focused) 0.9f else 0f),
+                                shape = RoundedCornerShape(11.dp)
+                            )
+                            .onFocusChanged { focused = it.isFocused }
+                            .clickable(onClick = onOpenApps)
+                            .focusable()
+                            .padding(horizontal = 18.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            stringResource(R.string.hero_action),
+                            color = Color(0xFF18212B),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = 0.5.sp
+                        )
+                        Spacer(Modifier.width(9.dp))
+                        Text("›", color = Color(0xFF18212B), fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Text(
+                        stringResource(R.string.hero_app_count, appCount),
+                        color = Color(0xFFAAB8C6),
+                        fontSize = 11.sp
+                    )
+                }
             }
         }
     }
