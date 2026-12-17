@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
@@ -38,6 +39,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -345,8 +347,10 @@ private fun TvHome(
     val favoriteSet = favoritePackages.toSet()
     var archiveFilms by remember { mutableStateOf<List<ArchiveFilm>>(emptyList()) }
     var archiveLoading by remember { mutableStateOf(true) }
+    var selectedArchiveFilm by remember { mutableStateOf<ArchiveFilm?>(null) }
     LaunchedEffect(Unit) {
         archiveFilms = loadArchiveFilms()
+        selectedArchiveFilm = archiveFilms.firstOrNull()
         archiveLoading = false
     }
     var searchQuery by remember { mutableStateOf("") }
@@ -410,6 +414,28 @@ private fun TvHome(
                     )
                 )
         ) {
+            selectedArchiveFilm?.let { film ->
+                AsyncImage(
+                    model = ImageRequest.Builder(context)
+                        .data("https://archive.org/services/img/" + film.identifier)
+                        .crossfade(450)
+                        .build(),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize().alpha(0.28f)
+                )
+                Box(
+                    modifier = Modifier.fillMaxSize().background(
+                        Brush.verticalGradient(
+                            colorStops = arrayOf(
+                                0f to Color(0xCC08111B),
+                                0.48f to Color(0xE6101824),
+                                1f to Color(0xF20B1119)
+                            )
+                        )
+                    )
+                )
+            }
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
@@ -455,7 +481,13 @@ private fun TvHome(
                 item {
                     HeroPanel(
                         appCount = apps.size,
-                        onOpenApps = { goTo(5) }
+                        featuredFilm = selectedArchiveFilm,
+                        onOpenApps = { goTo(5) },
+                        onOpenFilm = { film ->
+                            runCatching {
+                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://archive.org/details/" + film.identifier)))
+                            }
+                        }
                     )
                 }
 
@@ -626,7 +658,8 @@ private fun TvHome(
                 item {
                     ArchiveFilmsShelf(
                         films = archiveFilms,
-                        loading = archiveLoading
+                        loading = archiveLoading,
+                        onFilmFocused = { selectedArchiveFilm = it }
                     )
                 }
 
@@ -987,7 +1020,11 @@ private fun GroupAppCard(
 }
 
 @Composable
-private fun ArchiveFilmsShelf(films: List<ArchiveFilm>, loading: Boolean) {
+private fun ArchiveFilmsShelf(
+    films: List<ArchiveFilm>,
+    loading: Boolean,
+    onFilmFocused: (ArchiveFilm) -> Unit
+) {
     val context = LocalContext.current
     Column {
         SectionHeading(
@@ -1022,8 +1059,12 @@ private fun ArchiveFilmsShelf(films: List<ArchiveFilm>, loading: Boolean) {
                             .clip(shape)
                             .background(Color(0xFF172331))
                             .border(if (focused) 2.dp else 1.dp, if (focused) Gold else Color(0xFF344454), shape)
-                            .onFocusChanged { focused = it.isFocused }
+                            .onFocusChanged {
+                                focused = it.isFocused
+                                if (it.isFocused) onFilmFocused(film)
+                            }
                             .clickable {
+                                onFilmFocused(film)
                                 val intent = Intent(
                                     Intent.ACTION_VIEW,
                                     Uri.parse("https://archive.org/details/${film.identifier}")
@@ -1075,7 +1116,12 @@ private fun ArchiveFilmsShelf(films: List<ArchiveFilm>, loading: Boolean) {
 }
 
 @Composable
-private fun HeroPanel(appCount: Int, onOpenApps: () -> Unit) {
+private fun HeroPanel(
+    appCount: Int,
+    featuredFilm: ArchiveFilm?,
+    onOpenApps: () -> Unit,
+    onOpenFilm: (ArchiveFilm) -> Unit
+) {
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(25.dp)
     Box(
@@ -1159,16 +1205,23 @@ private fun HeroPanel(appCount: Int, onOpenApps: () -> Unit) {
                         letterSpacing = 2.sp
                     )
                     Text(
-                        stringResource(R.string.hero_headline),
+                        featuredFilm?.title ?: stringResource(R.string.hero_headline),
                         color = Color.White,
-                        fontSize = 30.sp,
-                        lineHeight = 35.sp,
-                        fontWeight = FontWeight.Bold
+                        fontSize = if (featuredFilm == null) 30.sp else 25.sp,
+                        lineHeight = if (featuredFilm == null) 35.sp else 30.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        stringResource(R.string.hero_description),
+                        featuredFilm?.let { film ->
+                            listOf(film.year, film.creator).filter { it.isNotBlank() }.joinToString(" · ")
+                                .ifBlank { "Internet Archive" }
+                        } ?: stringResource(R.string.hero_description),
                         color = Color(0xFFB8C5D1),
-                        fontSize = 13.sp
+                        fontSize = 13.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
                 Row(
@@ -1185,13 +1238,15 @@ private fun HeroPanel(appCount: Int, onOpenApps: () -> Unit) {
                                 shape = RoundedCornerShape(11.dp)
                             )
                             .onFocusChanged { focused = it.isFocused }
-                            .clickable(onClick = onOpenApps)
+                            .clickable {
+                                if (featuredFilm != null) onOpenFilm(featuredFilm) else onOpenApps()
+                            }
                             .focusable()
                             .padding(horizontal = 18.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            stringResource(R.string.hero_action),
+                            if (featuredFilm != null) stringResource(R.string.archive_open_film) else stringResource(R.string.hero_action),
                             color = Color(0xFF18212B),
                             fontSize = 10.sp,
                             fontWeight = FontWeight.ExtraBold,
