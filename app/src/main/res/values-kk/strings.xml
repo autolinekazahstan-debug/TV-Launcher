@@ -73,4 +73,5 @@
     <string name="customize_edit">Баптау</string>
     <string name="customize_done">Дайын</string>
     <string name="install_compatible_app_hint">Сәйкес қолданбаны орнатыңыз, ол осында автоматты түрде пайда болады</string>
+    <string name="archive_open_film">ФИЛЬМДІ АШУ</string>
 </resources>
