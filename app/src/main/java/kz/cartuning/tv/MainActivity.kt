@@ -859,7 +859,7 @@ private fun HomeShelvesSection(
     onLaunchApp: (String) -> Unit
 ) {
     val appsByPackage = remember(apps) { apps.associateBy { it.packageName } }
-    val visibleShelves = shelves.filter { it.visible }.sortedBy { it.order }
+    val visibleShelves = shelves.filter { it.visible }
     Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
         visibleShelves.forEach { shelf ->
             val shelfApps = shelf.packageNames.mapNotNull { appsByPackage[it] }
