@@ -11,6 +11,7 @@ This roadmap is the agreed implementation sequence for the single working branch
 ## Milestone 1 — Home screen visual foundation
 - [x] Refresh the header hierarchy and hero proportions, typography, spacing, and branded panel.
 - [ ] Add a genuinely useful status area (local time; weather only if an optional source is later chosen).
+- [x] Add persistent built-in wallpaper themes (Midnight, Aurora, Cinema) selectable from the TV home header.
 - [x] Replace generic hero copy with a deliberate CAR TUNING KZ brand panel.
 - [x] Keep the hero free of fabricated artwork or fake media metadata.
 - Acceptance: readable at 720p and 1080p, coherent at common TV viewing distances, no clipped focus states.
@@ -67,6 +68,7 @@ This roadmap is the agreed implementation sequence for the single working branch
 - `LauncherShelf` is now connected to the home screen with create/rename/hide/show/delete/reorder and app membership controls; shelf state is persisted in SharedPreferences.
 - First launch seeds one default shelf with the installed app package names. A saved empty shelf list is respected and does not trigger reseeding.
 - The hero/header received an initial visual refresh with localized Russian/Kazakh copy; the broader visual and TV-device focus audit remains in progress.
+- Built-in wallpaper themes are selectable from the header and persist in SharedPreferences; these are lightweight local gradients, not external video/GIF wallpapers.
 - Milestone 3 now has initial focus on the home navigation, shared focus styling for navigation pills, visible search focus, custom-group launch focus, and Back handling for clearing search / returning to the top. Physical remote validation is still required.
 - Current app category detection uses package/label substring heuristics; this is a known limitation.
 
