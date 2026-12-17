@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,14 +25,17 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.launch
 
 private data class InstalledApp(
     val label: String,
@@ -107,9 +112,10 @@ private fun Drawable.toBitmap(): Bitmap {
     return bitmap
 }
 
-private val Gold = Color(0xFFD7A84B)
-private val Background = Color(0xFF090D13)
-private val Card = Color(0xFF202A36)
+private val Gold = Color(0xFFE1B45A)
+private val Background = Color(0xFF080D14)
+private val Surface = Color(0xFF151F2B)
+private val Muted = Color(0xFF9BA9B9)
 
 @Composable
 private fun TvHome(
@@ -118,153 +124,275 @@ private fun TvHome(
     onLaunchApp: (String) -> Unit
 ) {
     val appsByPackage = remember(apps) { apps.associateBy { it.packageName } }
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val recentApps = recentPackages.mapNotNull { appsByPackage[it] }
 
     MaterialTheme {
-        LazyColumn(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(Color(0xFF182331), Background))),
-            contentPadding = PaddingValues(horizontal = 42.dp, vertical = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(22.dp)
-        ) {
-            item {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.brand_name), color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.weight(1f))
-                    Text(stringResource(R.string.top_navigation), color = Color.LightGray, fontSize = 13.sp)
-                }
-            }
-
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(174.dp)
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(
-                            Brush.horizontalGradient(
-                                listOf(Color(0xFF263747), Color(0xFF17212D), Color(0xFF111923))
-                            )
+                .background(
+                    Brush.verticalGradient(
+                        colorStops = arrayOf(
+                            0f to Color(0xFF182635),
+                            0.42f to Color(0xFF0D1520),
+                            1f to Background
                         )
-                        .padding(26.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(stringResource(R.string.hero_kicker), color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        Text(stringResource(R.string.hero_title), color = Color.White, fontSize = 29.sp, fontWeight = FontWeight.SemiBold)
-                        Text(stringResource(R.string.hero_subtitle), color = Color(0xFFB8C2CE), fontSize = 14.sp)
+                    )
+                )
+        ) {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 54.dp, end = 54.dp, top = 30.dp, bottom = 52.dp),
+                verticalArrangement = Arrangement.spacedBy(28.dp)
+            ) {
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(
+                                stringResource(R.string.brand_name),
+                                color = Gold,
+                                fontSize = 23.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                letterSpacing = 1.8.sp
+                            )
+                            Text("SMART ENTERTAINMENT", color = Color(0xFF8190A1), fontSize = 9.sp, letterSpacing = 2.5.sp)
+                        }
+                        Spacer(Modifier.weight(1f))
+                        Row(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(Color(0xFF202C39))
+                                .border(1.dp, Color(0xFF344455), CircleShape)
+                                .padding(horizontal = 17.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(Modifier.size(7.dp).clip(CircleShape).background(Gold))
+                            Spacer(Modifier.width(9.dp))
+                            Text(stringResource(R.string.top_navigation).substringBefore("     "), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        }
                     }
-                    Text("▶", color = Gold, fontSize = 48.sp, modifier = Modifier.padding(horizontal = 28.dp))
                 }
-            }
 
-            item {
-                if (apps.isEmpty()) {
-                    ContentRow(stringResource(R.string.apps), listOf(stringResource(R.string.no_apps)))
-                } else {
-                    AppRow(title = stringResource(R.string.apps), apps = apps, onLaunchApp = onLaunchApp)
-                }
-            }
-
-            item {
-                val recentApps = recentPackages.mapNotNull { appsByPackage[it] }
-                if (recentApps.isNotEmpty()) {
-                    AppRow(
-                        title = stringResource(R.string.recent_apps),
-                        apps = recentApps,
-                        onLaunchApp = onLaunchApp
+                item {
+                    HeroPanel(
+                        appCount = apps.size,
+                        onOpenApps = { scope.launch { listState.animateScrollToItem(2) } }
                     )
                 }
-            }
 
-            item {
-                ContentRow(
-                    stringResource(R.string.continue_watching),
-                    listOf(stringResource(R.string.history_placeholder))
-                )
-            }
+                item {
+                    SectionHeading(
+                        title = stringResource(R.string.apps),
+                        subtitle = if (apps.isEmpty()) stringResource(R.string.no_apps) else "${apps.size} apps ready",
+                        accent = true
+                    )
+                    Spacer(Modifier.height(13.dp))
+                    if (apps.isEmpty()) {
+                        EmptyAppsPanel(stringResource(R.string.no_apps))
+                    } else {
+                        AppRow(apps = apps, onLaunchApp = onLaunchApp)
+                    }
+                }
 
-            item {
-                ContentRow(
-                    stringResource(R.string.recommendations),
-                    listOf(stringResource(R.string.recommendations_placeholder))
-                )
+                if (recentApps.isNotEmpty()) {
+                    item {
+                        SectionHeading(
+                            title = stringResource(R.string.recent_apps),
+                            subtitle = "QUICK ACCESS"
+                        )
+                        Spacer(Modifier.height(13.dp))
+                        AppRow(apps = recentApps, onLaunchApp = onLaunchApp, compact = true)
+                    }
+                }
+
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("CAR TUNING KZ", color = Color(0xFF586779), fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.weight(1f))
+                        Text("ANDROID TV EXPERIENCE", color = Color(0xFF465567), fontSize = 9.sp, letterSpacing = 1.5.sp)
+                    }
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun HeroPanel(appCount: Int, onOpenApps: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(25.dp)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(232.dp)
+            .clip(shape)
+            .background(
+                Brush.horizontalGradient(
+                    listOf(Color(0xFF263B4E), Color(0xFF172737), Color(0xFF101B28))
+                )
+            )
+            .border(1.dp, Color(0xFF40566A), shape)
+    ) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .size(300.dp)
+                .offset(x = 35.dp, y = 35.dp)
+                .clip(CircleShape)
+                .background(
+                    Brush.radialGradient(
+                        listOf(Color(0x334DA1B9), Color(0x003B6A82))
+                    )
+                )
+        )
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .padding(end = 65.dp)
+                .size(154.dp)
+                .border(1.dp, Color(0x557D9BAE), CircleShape)
+        )
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .padding(end = 88.dp)
+                .size(108.dp)
+                .border(1.dp, Color(0x447D9BAE), CircleShape)
+        )
+        Column(
+            modifier = Modifier.fillMaxHeight().padding(start = 34.dp, top = 27.dp, bottom = 27.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text("ВАШ ЭКРАН. ВАШИ ПРАВИЛА.", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                Text(
+                    "Развлечения\nв одном месте",
+                    color = Color.White,
+                    fontSize = 32.sp,
+                    lineHeight = 36.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    "Любимые приложения всегда под рукой",
+                    color = Color(0xFFB8C5D1),
+                    fontSize = 14.sp
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(11.dp))
+                        .background(if (focused) Color(0xFFFFD47A) else Gold)
+                        .onFocusChanged { focused = it.isFocused }
+                        .clickable(onClick = onOpenApps)
+                        .focusable()
+                        .padding(horizontal = 19.dp, vertical = 11.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("ОТКРЫТЬ ПРИЛОЖЕНИЯ", color = Color(0xFF18212B), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.6.sp)
+                    Spacer(Modifier.width(9.dp))
+                    Text("›", color = Color(0xFF18212B), fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                }
+                Text("$appCount приложений", color = Color(0xFFAAB8C6), fontSize = 12.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionHeading(title: String, subtitle: String, accent: Boolean = false) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(3.dp).height(22.dp).clip(RoundedCornerShape(2.dp)).background(if (accent) Gold else Color(0xFF66849A)))
+        Spacer(Modifier.width(11.dp))
+        Text(title, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.weight(1f))
+        Text(subtitle.uppercase(), color = Color(0xFF77889A), fontSize = 9.sp, letterSpacing = 1.3.sp)
     }
 }
 
 @Composable
 private fun AppRow(
-    title: String,
     apps: List<InstalledApp>,
-    onLaunchApp: (String) -> Unit
+    onLaunchApp: (String) -> Unit,
+    compact: Boolean = false
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(apps, key = { it.packageName }) { app ->
-                AppCard(app = app, onClick = { onLaunchApp(app.packageName) })
-            }
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(15.dp),
+        contentPadding = PaddingValues(vertical = 4.dp, horizontal = 2.dp)
+    ) {
+        items(apps, key = { it.packageName }) { app ->
+            AppCard(app = app, compact = compact, onClick = { onLaunchApp(app.packageName) })
         }
     }
 }
 
 @Composable
-private fun AppCard(app: InstalledApp, onClick: () -> Unit) {
+private fun AppCard(app: InstalledApp, compact: Boolean, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(17.dp)
     Column(
         modifier = Modifier
-            .width(150.dp)
-            .height(104.dp)
+            .width(if (compact) 154.dp else 172.dp)
+            .height(if (compact) 105.dp else 124.dp)
+            .scale(if (focused) 1.045f else 1f)
             .clip(shape)
-            .background(if (focused) Color(0xFF35485B) else Card)
+            .background(
+                if (focused) Brush.verticalGradient(listOf(Color(0xFF34485B), Color(0xFF1D2B3A)))
+                else Brush.verticalGradient(listOf(Color(0xFF202D3A), Surface))
+            )
             .border(
                 width = if (focused) 2.dp else 1.dp,
-                color = if (focused) Gold else Color(0xFF354252),
+                color = if (focused) Gold else Color(0xFF344454),
                 shape = shape
             )
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick)
             .focusable()
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(7.dp)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        horizontalAlignment = Alignment.Start,
+        verticalArrangement = Arrangement.SpaceBetween
     ) {
-        Image(
-            bitmap = app.icon.asImageBitmap(),
-            contentDescription = app.label,
-            modifier = Modifier.size(42.dp)
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Image(
+                bitmap = app.icon.asImageBitmap(),
+                contentDescription = app.label,
+                modifier = Modifier.size(if (compact) 37.dp else 43.dp).clip(RoundedCornerShape(10.dp))
+            )
+            Spacer(Modifier.weight(1f))
+            if (focused) {
+                Box(Modifier.size(7.dp).clip(CircleShape).background(Gold))
+            }
+        }
         Text(
             text = app.label,
             color = Color.White,
-            fontSize = 12.sp,
+            fontSize = 13.sp,
             maxLines = 1,
-            fontWeight = if (focused) FontWeight.Bold else FontWeight.Normal
+            overflow = TextOverflow.Ellipsis,
+            fontWeight = if (focused) FontWeight.Bold else FontWeight.Medium
         )
     }
 }
 
 @Composable
-private fun ContentRow(title: String, entries: List<String>) {
-    Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        Text(title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(entries) { entry ->
-                Box(
-                    modifier = Modifier
-                        .width(250.dp)
-                        .height(68.dp)
-                        .background(Card, RoundedCornerShape(12.dp))
-                        .border(1.dp, Color(0xFF354252), RoundedCornerShape(12.dp))
-                        .padding(14.dp),
-                    contentAlignment = Alignment.CenterStart
-                ) {
-                    Text(entry, color = Color(0xFFB8C2CE), fontSize = 12.sp)
-                }
-            }
-        }
+private fun EmptyAppsPanel(message: String) {
+    Box(
+        modifier = Modifier.fillMaxWidth().height(105.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(Surface)
+            .border(1.dp, Color(0xFF344454), RoundedCornerShape(16.dp))
+            .padding(20.dp),
+        contentAlignment = Alignment.CenterStart
+    ) {
+        Text(message, color = Muted, fontSize = 14.sp)
     }
 }
