@@ -609,6 +609,7 @@ private fun CustomShelvesSection(
     var renameTitle by remember(shelves) { mutableStateOf("") }
     var selectedId by remember(shelves) { mutableStateOf(shelves.firstOrNull()?.id.orEmpty()) }
     val selected = shelves.firstOrNull { it.id == selectedId } ?: shelves.firstOrNull()
+    LaunchedEffect(selected?.id) { renameTitle = selected?.title.orEmpty() }
     val appsByPackage = remember(apps) { apps.associateBy { it.packageName } }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
