@@ -17,4 +17,6 @@
     <string name="music_services">Музыка и радио</string>
     <string name="no_video_services">Видеосервисы пока не найдены</string>
     <string name="no_music_services">Музыкальные приложения пока не найдены</string>
+    <string name="favorites">Избранное</string>
+    <string name="quick_access">БЫСТРЫЙ ДОСТУП</string>
 </resources>
