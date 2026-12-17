@@ -103,9 +103,11 @@ private data class InstalledApp(
 )
 
 class MainActivity : ComponentActivity() {
+    private var installedApps by mutableStateOf<List<InstalledApp>>(emptyList())
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val apps = loadInstalledApps()
+        installedApps = loadInstalledApps()
         val preferences = getSharedPreferences("launcher_state", MODE_PRIVATE)
         val recentPackages = mutableStateListOf<String>().apply {
             addAll(preferences.getString("recent_apps", "").orEmpty().split("|").filter { it.isNotBlank() })
@@ -116,7 +118,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             TvHome(
-                apps = apps,
+                apps = installedApps,
                 recentPackages = recentPackages,
                 favoritePackages = favoritePackages,
                 onToggleFavorite = { packageName ->
@@ -149,6 +151,12 @@ class MainActivity : ComponentActivity() {
                 }
             )
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Refresh after returning from Settings or an app install/update.
+        installedApps = loadInstalledApps()
     }
 
     private fun loadInstalledApps(): List<InstalledApp> {
