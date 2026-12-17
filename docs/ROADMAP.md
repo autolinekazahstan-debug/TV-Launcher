@@ -16,6 +16,37 @@ This roadmap is the agreed implementation sequence for the single working branch
 - [x] Keep the hero free of fabricated artwork or fake media metadata.
 - Acceptance: readable at 720p and 1080p, coherent at common TV viewing distances, no clipped focus states.
 
+## Expanded visual and media roadmap (locked direction)
+
+The detailed product and visual source of truth is `docs/PRODUCT_VISION.md`. The sequence below extends the existing milestones; it does not replace the safety and acceptance gates.
+
+### Phase A — Home-screen composition
+- [ ] Refine compact header/status hierarchy and remove hardcoded labels into Russian/Kazakh resources.
+- [ ] Make the hero cinematic but useful, with real art only when available and a clear action.
+- [ ] Place favorites directly after the hero; keep edit/reorder controls hidden outside customization mode.
+- [ ] Tune spacing, card geometry, focus scale/ring, and 720p/1080p layouts.
+- [ ] Physically validate the screen on TV/projector with D-pad.
+
+### Phase B — Media shelves
+- [ ] Build a real poster-card component with loading, offline, missing-art and attribution states.
+- [ ] Add a recent-app / recently-opened shelf with honest labels.
+- [ ] Investigate Lift and Zona package identity and publicly supported integrations; do not assume access to their internal playback history.
+- [ ] Add title-level Continue Watching only when a source actually provides title and position.
+- [ ] Improve discovery catalog only with a verified, permitted metadata/artwork source.
+
+### Phase C — Personalization
+- [ ] Let users reorder and hide shelves from a focused remote-first editor.
+- [ ] Add card/shelf size presets (compact, standard, wide) before arbitrary freeform positioning.
+- [ ] Add local image wallpaper picker and readable overlay controls.
+- [ ] Consider GIF/video wallpapers only after static wallpaper and performance tests.
+- [ ] Add backup/restore for launcher customization.
+
+### Phase D — Ambient and polish
+- [ ] Improve seasonal snow as an optional overlay with pause/reduced-motion controls.
+- [ ] Add idle screensaver/ambient mode with a safe timeout and clear exit.
+- [ ] Add optional clock/date and optional weather provider only if it can work without mandatory credentials.
+- [ ] Audit D-pad focus graph, accessibility descriptions, localization and memory/performance.
+
 ## Milestone 2 — Shelf constructor
 - [x] Connect the existing LauncherShelf model and persistence store to the home screen.
 - [x] Seed a sensible default shelf on first launch without overwriting saved or intentionally empty user configurations.
@@ -69,6 +100,7 @@ This roadmap is the agreed implementation sequence for the single working branch
 - First launch seeds one default shelf with the installed app package names. A saved empty shelf list is respected and does not trigger reseeding.
 - The hero/header received an initial visual refresh with localized Russian/Kazakh copy; the broader visual and TV-device focus audit remains in progress.
 - Built-in wallpaper themes are selectable from the header and persist in SharedPreferences; these are lightweight local gradients, not external video/GIF wallpapers.
+- The expanded cinematic media-center direction is locked in `docs/PRODUCT_VISION.md`; new phases are recorded above. Treat third-party title-level playback progress and video wallpapers as conditional capabilities, not guaranteed features.
 - Milestone 3 now has initial focus on the home navigation, shared focus styling for navigation pills, visible search focus, custom-group launch focus, and Back handling for clearing search / returning to the top. Physical remote validation is still required.
 - Current app category detection uses package/label substring heuristics; this is a known limitation.
 
