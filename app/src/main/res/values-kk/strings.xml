@@ -34,4 +34,14 @@
     <string name="favorite_order_hint">Ретін пульттегі батырмалармен өзгертуге болады</string>
     <string name="move_left">Алға</string>
     <string name="move_right">Артқа</string>
+
+    <string name="my_groups">Менің топтарым</string>
+    <string name="customize_home">БАСТЫ БЕТТІ БАПТАУ</string>
+    <string name="new_group_name">Жаңа топтың атауы</string>
+    <string name="create_group">ТОП ҚҰРУ</string>
+    <string name="create_group_hint">Мысалы, «Кино», «IPTV» немесе «Ойындар» тобын құрыңыз.</string>
+    <string name="delete_group">ТОПТЫ ЖОЮ</string>
+    <string name="group_empty">Бұл топта әзірге қолданбалар жоқ.</string>
+    <string name="add_app">ҚОЛДАНБА ҚОСУ</string>
+    <string name="remove_app">АЛЫП ТАСТАУ</string>
 </resources>
