@@ -34,4 +34,14 @@
     <string name="favorite_order_hint">Порядок можно менять кнопками на пульте</string>
     <string name="move_left">Раньше</string>
     <string name="move_right">Позже</string>
+
+    <string name="my_groups">Мои группы</string>
+    <string name="customize_home">НАСТРОЙКА ЭКРАНА</string>
+    <string name="new_group_name">Название новой группы</string>
+    <string name="create_group">СОЗДАТЬ ГРУППУ</string>
+    <string name="create_group_hint">Создайте группу, например «Кино», «IPTV» или «Игры».</string>
+    <string name="delete_group">УДАЛИТЬ ГРУППУ</string>
+    <string name="group_empty">В этой группе пока нет приложений.</string>
+    <string name="add_app">ДОБАВИТЬ ПРИЛОЖЕНИЕ</string>
+    <string name="remove_app">УБРАТЬ</string>
 </resources>
