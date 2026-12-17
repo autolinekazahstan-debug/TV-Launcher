@@ -1,6 +1,7 @@
 package kz.cartuning.tv
 
 import android.content.Intent
+import android.net.Uri
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
@@ -31,12 +32,69 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import coil.compose.AsyncImage
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+
+private data class ArchiveFilm(
+    val identifier: String,
+    val title: String,
+    val year: String,
+    val creator: String
+)
+
+private suspend fun loadArchiveFilms(): List<ArchiveFilm> = withContext(Dispatchers.IO) {
+    val query = "mediatype:movies AND collection:feature_films"
+    val encodedQuery = java.net.URLEncoder.encode(query, "UTF-8")
+    val endpoint = "https://archive.org/advancedsearch.php?q=$encodedQuery" +
+        "&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=year&fl%5B%5D=creator" +
+        "&rows=24&page=1&output=json&sort%5B%5D=downloads+desc"
+    var connection: HttpURLConnection? = null
+    try {
+        connection = (URL(endpoint).openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 8_000
+            readTimeout = 12_000
+            setRequestProperty("User-Agent", "CAR-TUNING-KZ-TV/0.2 (Android TV launcher)")
+            setRequestProperty("Accept", "application/json")
+        }
+        if (connection.responseCode !in 200..299) return@withContext emptyList()
+        val payload = connection.inputStream.bufferedReader().use { it.readText() }
+        val docs = JSONObject(payload).optJSONObject("response")?.optJSONArray("docs")
+            ?: return@withContext emptyList()
+        buildList {
+            for (index in 0 until docs.length()) {
+                val item = docs.optJSONObject(index) ?: continue
+                val id = item.optString("identifier").trim()
+                val title = item.optString("title").trim()
+                if (id.isBlank() || title.isBlank()) continue
+                add(
+                    ArchiveFilm(
+                        identifier = id,
+                        title = title,
+                        year = item.optString("year").takeUnless { it == "null" }.orEmpty(),
+                        creator = item.optString("creator").takeUnless { it == "null" }.orEmpty()
+                    )
+                )
+            }
+        }
+    } catch (_: Exception) {
+        emptyList()
+    } finally {
+        connection?.disconnect()
+    }
+}
 
 private data class InstalledApp(
     val label: String,
@@ -201,6 +259,7 @@ private fun TvHome(
                             NavigationPill(stringResource(R.string.apps), onClick = { goTo(2) })
                             NavigationPill(stringResource(R.string.video_services), onClick = { goTo(3) })
                             NavigationPill(stringResource(R.string.music_services), onClick = { goTo(4) })
+                            NavigationPill(stringResource(R.string.archive_films), onClick = { goTo(5) })
                         }
                     }
                 }
@@ -286,6 +345,13 @@ private fun TvHome(
                     )
                 }
 
+                item {
+                    ArchiveFilmsShelf(
+                        films = archiveFilms,
+                        loading = archiveLoading
+                    )
+                }
+
                 if (recentApps.isNotEmpty()) {
                     item {
                         SectionHeading(
@@ -321,6 +387,94 @@ private fun TvHome(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ArchiveFilmsShelf(films: List<ArchiveFilm>, loading: Boolean) {
+    val context = LocalContext.current
+    Column {
+        SectionHeading(
+            title = stringResource(R.string.archive_films),
+            subtitle = stringResource(R.string.archive_source)
+        )
+        Spacer(Modifier.height(13.dp))
+        when {
+            loading -> Text(
+                stringResource(R.string.archive_loading),
+                color = Muted,
+                fontSize = 13.sp,
+                modifier = Modifier.padding(vertical = 18.dp)
+            )
+            films.isEmpty() -> Text(
+                stringResource(R.string.archive_unavailable),
+                color = Muted,
+                fontSize = 13.sp,
+                modifier = Modifier.padding(vertical = 18.dp)
+            )
+            else -> LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(15.dp),
+                contentPadding = PaddingValues(vertical = 4.dp, horizontal = 2.dp)
+            ) {
+                items(films, key = { it.identifier }) { film ->
+                    var focused by remember { mutableStateOf(false) }
+                    val shape = RoundedCornerShape(13.dp)
+                    Column(
+                        modifier = Modifier
+                            .width(142.dp)
+                            .scale(if (focused) 1.045f else 1f)
+                            .clip(shape)
+                            .background(Color(0xFF172331))
+                            .border(if (focused) 2.dp else 1.dp, if (focused) Gold else Color(0xFF344454), shape)
+                            .onFocusChanged { focused = it.isFocused }
+                            .clickable {
+                                val intent = Intent(
+                                    Intent.ACTION_VIEW,
+                                    Uri.parse("https://archive.org/details/${film.identifier}")
+                                )
+                                runCatching { context.startActivity(intent) }
+                            }
+                            .focusable()
+                            .padding(7.dp)
+                    ) {
+                        AsyncImage(
+                            model = "https://archive.org/services/img/${film.identifier}",
+                            contentDescription = film.title,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(178.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            film.title,
+                            color = Color.White,
+                            fontSize = 11.sp,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        val detail = listOf(film.year, film.creator).filter { it.isNotBlank() }.joinToString(" · ")
+                        if (detail.isNotBlank()) {
+                            Text(
+                                detail,
+                                color = Muted,
+                                fontSize = 9.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        Text(
+            stringResource(R.string.archive_disclaimer),
+            color = Color(0xFF718194),
+            fontSize = 9.sp,
+            modifier = Modifier.padding(top = 7.dp)
+        )
     }
 }
 
