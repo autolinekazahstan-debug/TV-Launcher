@@ -512,13 +512,13 @@ private fun CustomGroupsSection(
 ) {
     var newGroupTitle by remember { mutableStateOf("") }
     var selectedGroupId by remember(groups) { mutableStateOf(groups.firstOrNull()?.id.orEmpty()) }
-    val selectedGroup = groups.firstOrNull { it.id == selectedGroupId }
+    val selectedGroup = groups.firstOrNull { it.id == selectedGroupId } ?: groups.firstOrNull()
     val appsByPackage = remember(apps) { apps.associateBy { it.packageName } }
     val groupApps = selectedGroup?.packageNames.orEmpty().mapNotNull { appsByPackage[it] }
     val availableApps = apps.filter { it.packageName !in selectedGroup?.packageNames.orEmpty() }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeading(title = "МОИ ГРУППЫ", subtitle = "НАСТРОЙКА ЭКРАНА", accent = true)
+        SectionHeading(title = stringResource(R.string.my_groups), subtitle = stringResource(R.string.customize_home), accent = true)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -540,11 +540,11 @@ private fun CustomGroupsSection(
                     cursorBrush = androidx.compose.ui.graphics.SolidColor(Gold),
                     modifier = Modifier.fillMaxWidth()
                 ) { inner ->
-                    if (newGroupTitle.isBlank()) Text("Название новой группы", color = Muted, fontSize = 12.sp)
+                    if (newGroupTitle.isBlank()) Text(stringResource(R.string.new_group_name), color = Muted, fontSize = 12.sp)
                     inner()
                 }
             }
-            NavigationPill("СОЗДАТЬ ГРУППУ") {
+            NavigationPill(stringResource(R.string.create_group)) {
                 val title = newGroupTitle.trim()
                 if (title.isNotEmpty()) {
                     onCreateGroup(title)
@@ -554,7 +554,7 @@ private fun CustomGroupsSection(
         }
 
         if (groups.isEmpty()) {
-            Text("Создайте группу, например «Кино», «IPTV» или «Игры».", color = Muted, fontSize = 12.sp)
+            Text(stringResource(R.string.create_group_hint), color = Muted, fontSize = 12.sp)
         } else {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(groups, key = { it.id }) { group ->
@@ -567,21 +567,21 @@ private fun CustomGroupsSection(
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("${group.title} · ${groupApps.size} приложений", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.weight(1f))
-                    NavigationPill("УДАЛИТЬ ГРУППУ") { onDeleteGroup(group.id) }
+                    NavigationPill(stringResource(R.string.delete_group)) { onDeleteGroup(group.id) }
                 }
                 if (groupApps.isNotEmpty()) {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         items(groupApps, key = { it.packageName }) { app ->
-                            GroupAppCard(app, "УБРАТЬ", { onRemoveAppFromGroup(group.id, app.packageName) }, { onLaunchApp(app.packageName) })
+                            GroupAppCard(app, stringResource(R.string.remove_app), { onRemoveAppFromGroup(group.id, app.packageName) }, { onLaunchApp(app.packageName) })
                         }
                     }
                 } else {
-                    Text("В этой группе пока нет приложений.", color = Muted, fontSize = 11.sp)
+                    Text(stringResource(R.string.group_empty), color = Muted, fontSize = 11.sp)
                 }
-                Text("Добавить приложение", color = Color(0xFFB8C5D1), fontSize = 11.sp)
+                Text(stringResource(R.string.add_app), color = Color(0xFFB8C5D1), fontSize = 11.sp)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(availableApps, key = { it.packageName }) { app ->
-                        GroupAppCard(app, "ДОБАВИТЬ", { onAddAppToGroup(group.id, app.packageName) }, { onLaunchApp(app.packageName) })
+                        GroupAppCard(app, stringResource(R.string.add_app), { onAddAppToGroup(group.id, app.packageName) }, { onLaunchApp(app.packageName) })
                     }
                 }
             }
