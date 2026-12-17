@@ -1054,7 +1054,7 @@ private fun ArchiveFilmsShelf(
                     val shape = RoundedCornerShape(13.dp)
                     Column(
                         modifier = Modifier
-                            .width(142.dp)
+                            .width(154.dp)
                             .scale(if (focused) 1.045f else 1f)
                             .clip(shape)
                             .background(Color(0xFF172331))
@@ -1075,19 +1075,22 @@ private fun ArchiveFilmsShelf(
                             .padding(7.dp)
                     ) {
                         AsyncImage(
-                            model = "https://archive.org/services/img/${film.identifier}",
+                            model = ImageRequest.Builder(context)
+                                .data("https://archive.org/services/img/" + film.identifier)
+                                .crossfade(350)
+                                .build(),
                             contentDescription = film.title,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(178.dp)
+                                .height(190.dp)
                                 .clip(RoundedCornerShape(8.dp))
                         )
                         Spacer(Modifier.height(8.dp))
                         Text(
                             film.title,
                             color = Color.White,
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                             fontWeight = FontWeight.SemiBold
