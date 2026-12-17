@@ -42,7 +42,7 @@ The detailed product and visual source of truth is `docs/PRODUCT_VISION.md`. The
 - [ ] Add backup/restore for launcher customization.
 
 ### Phase D — Ambient and polish
-- [ ] Improve seasonal snow as an optional overlay with pause/reduced-motion controls.
+- [x] Remove the seasonal snow overlay and Santa animation entirely; keep the home screen lightweight and distraction-free.
 - [ ] Add idle screensaver/ambient mode with a safe timeout and clear exit.
 - [ ] Add optional clock/date and optional weather provider only if it can work without mandatory credentials.
 - [ ] Audit D-pad focus graph, accessibility descriptions, localization and memory/performance.
@@ -105,6 +105,7 @@ The detailed product and visual source of truth is `docs/PRODUCT_VISION.md`. The
 - Current app category detection uses package/label substring heuristics; this is a known limitation.
 
 - User-created visible shelves now render on the normal home screen in their saved order; shelf creation/editing controls remain isolated in customization mode. Empty/hidden shelves do not create empty rows.
+- Seasonal snow, Santa drawing, tile snow caps, the snow toggle, and their animation source file have been removed from the TV launcher. Wallpaper themes and focus animations remain unchanged.
 - The home customization toggle and video/music empty-state hint now use Russian/Kazakh resources. Full localization audit remains open.
 
 ## Working rules
