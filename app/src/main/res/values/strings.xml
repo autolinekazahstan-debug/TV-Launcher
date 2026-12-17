@@ -44,4 +44,10 @@
     <string name="group_empty">В этой группе пока нет приложений.</string>
     <string name="add_app">ДОБАВИТЬ ПРИЛОЖЕНИЕ</string>
     <string name="remove_app">УБРАТЬ</string>
+    <string name="header_tagline">SMART ENTERTAINMENT</string>
+    <string name="hero_eyebrow">CAR TUNING KZ · МЕДИАЦЕНТР</string>
+    <string name="hero_headline">ТВОЙ МЕДИАМИР\nНА ОДНОМ ЭКРАНЕ</string>
+    <string name="hero_description">Приложения, кино и музыка. Всё рядом.</string>
+    <string name="hero_action">ОТКРЫТЬ ПРИЛОЖЕНИЯ</string>
+    <string name="hero_app_count">ПРИЛОЖЕНИЙ: %1$d</string>
 </resources>
