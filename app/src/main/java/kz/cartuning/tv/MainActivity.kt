@@ -127,6 +127,15 @@ private fun TvHome(
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val recentApps = recentPackages.mapNotNull { appsByPackage[it] }
+    val videoApps = apps.filter { app ->
+        val key = (app.packageName + " " + app.label).lowercase()
+        listOf("youtube", "netflix", "kinopoisk", "ivi", "okko", "wink", "primevideo", "plex", "rutube", "vlc").any { key.contains(it) }
+    }
+    val musicApps = apps.filter { app ->
+        val key = (app.packageName + " " + app.label).lowercase()
+        listOf("spotify", "yandex", "music", "soundcloud", "deezer", "tidal", "radio").any { key.contains(it) }
+    }
+    val goTo: (Int) -> Unit = { index -> scope.launch { listState.animateScrollToItem(index) } }
 
     MaterialTheme {
         Box(
@@ -164,17 +173,11 @@ private fun TvHome(
                             Text("SMART ENTERTAINMENT", color = Color(0xFF8190A1), fontSize = 9.sp, letterSpacing = 2.5.sp)
                         }
                         Spacer(Modifier.weight(1f))
-                        Row(
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .background(Color(0xFF202C39))
-                                .border(1.dp, Color(0xFF344455), CircleShape)
-                                .padding(horizontal = 17.dp, vertical = 9.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(Modifier.size(7.dp).clip(CircleShape).background(Gold))
-                            Spacer(Modifier.width(9.dp))
-                            Text(stringResource(R.string.top_navigation).substringBefore("     "), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            NavigationPill(stringResource(R.string.nav_home), selected = true, onClick = { goTo(0) })
+                            NavigationPill(stringResource(R.string.apps), onClick = { goTo(2) })
+                            NavigationPill(stringResource(R.string.video_services), onClick = { goTo(3) })
+                            NavigationPill(stringResource(R.string.music_services), onClick = { goTo(4) })
                         }
                     }
                 }
@@ -182,7 +185,7 @@ private fun TvHome(
                 item {
                     HeroPanel(
                         appCount = apps.size,
-                        onOpenApps = { scope.launch { listState.animateScrollToItem(2) } }
+                        onOpenApps = { goTo(2) }
                     )
                 }
 
@@ -198,6 +201,26 @@ private fun TvHome(
                     } else {
                         AppRow(apps = apps, onLaunchApp = onLaunchApp)
                     }
+                }
+
+                item {
+                    ServiceShelf(
+                        title = stringResource(R.string.video_services),
+                        subtitle = "VIDEO",
+                        apps = videoApps,
+                        emptyMessage = stringResource(R.string.no_video_services),
+                        onLaunchApp = onLaunchApp
+                    )
+                }
+
+                item {
+                    ServiceShelf(
+                        title = stringResource(R.string.music_services),
+                        subtitle = "AUDIO",
+                        apps = musicApps,
+                        emptyMessage = stringResource(R.string.no_music_services),
+                        onLaunchApp = onLaunchApp
+                    )
                 }
 
                 if (recentApps.isNotEmpty()) {
@@ -304,6 +327,57 @@ private fun HeroPanel(appCount: Int, onOpenApps: () -> Unit) {
                 }
                 Text("$appCount приложений", color = Color(0xFFAAB8C6), fontSize = 12.sp)
             }
+        }
+    }
+}
+
+@Composable
+private fun NavigationPill(label: String, selected: Boolean = false, onClick: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(50)
+    Box(
+        modifier = Modifier
+            .clip(shape)
+            .background(if (selected || focused) Color(0xFF2C3D4E) else Color.Transparent)
+            .border(if (focused) 1.5.dp else if (selected) 1.dp else 0.dp, if (focused) Gold else Color(0xFF526477), shape)
+            .onFocusChanged { focused = it.isFocused }
+            .clickable(onClick = onClick)
+            .focusable()
+            .padding(horizontal = 13.dp, vertical = 9.dp)
+    ) {
+        Text(label, color = if (selected || focused) Color.White else Color(0xFF9BA9B9), fontSize = 11.sp, fontWeight = if (selected || focused) FontWeight.Bold else FontWeight.Medium)
+    }
+}
+
+@Composable
+private fun ServiceShelf(
+    title: String,
+    subtitle: String,
+    apps: List<InstalledApp>,
+    emptyMessage: String,
+    onLaunchApp: (String) -> Unit
+) {
+    Column {
+        SectionHeading(title = title, subtitle = subtitle)
+        Spacer(Modifier.height(13.dp))
+        if (apps.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(88.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Brush.horizontalGradient(listOf(Color(0xFF1B2937), Color(0xFF121C27))))
+                    .border(1.dp, Color(0xFF304252), RoundedCornerShape(16.dp))
+                    .padding(horizontal = 20.dp, vertical = 15.dp),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(emptyMessage, color = Color(0xFFB5C1CC), fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    Text("Установите подходящее приложение, и оно появится здесь автоматически", color = Color(0xFF718194), fontSize = 10.sp)
+                }
+            }
+        } else {
+            AppRow(apps = apps, onLaunchApp = onLaunchApp, compact = true)
         }
     }
 }
