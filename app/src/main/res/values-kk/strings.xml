@@ -26,4 +26,9 @@
     <string name="filter_favorites">Таңдаулылар</string>
     <string name="no_matching_apps">Ештеңе табылмады. Іздеу сұрауын немесе сүзгіні өзгертіңіз.</string>
     <string name="apps_count">Табылды: %1$d</string>
+    <string name="archive_films">Мұрағат фильмдері</string>
+    <string name="archive_source">INTERNET ARCHIVE</string>
+    <string name="archive_loading">Фильм карточкалары жүктелуде…</string>
+    <string name="archive_unavailable">Каталог қазір қолжетімсіз. Интернет байланысын тексеріңіз.</string>
+    <string name="archive_disclaimer">Каталог пен жеке материалдардың құқықтары Internet Archive қорына тиесілі. Ойнату мүмкіндігі әр жазбаға байланысты.</string>
 </resources>
