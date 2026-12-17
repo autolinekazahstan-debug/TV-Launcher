@@ -471,7 +471,7 @@ private fun TvHome(
                 item {
                     HeroPanel(
                         appCount = apps.size,
-                        onOpenApps = { goTo(4) }
+                        onOpenApps = { goTo(5) }
                     )
                 }
 
