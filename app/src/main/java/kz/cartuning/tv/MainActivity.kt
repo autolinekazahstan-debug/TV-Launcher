@@ -118,11 +118,76 @@ class MainActivity : ComponentActivity() {
         val customGroups = mutableStateListOf<LauncherGroup>().apply {
             addAll(LauncherCustomizationStore.loadGroups(preferences))
         }
+        val customShelves = mutableStateListOf<LauncherShelf>().apply {
+            val saved = LauncherCustomizationStore.loadShelves(preferences)
+            if (saved.isEmpty()) {
+                add(LauncherShelf(
+                    id = "shelf_default_apps",
+                    title = getString(R.string.default_shelf_title),
+                    packageNames = installedApps.map { it.packageName },
+                    visible = true,
+                    order = 0
+                ))
+                LauncherCustomizationStore.saveShelves(preferences, this)
+            } else {
+                addAll(saved)
+            }
+        }
 
         setContent {
             TvHome(
                 apps = installedApps,
                 customGroups = customGroups,
+                customShelves = customShelves,
+                onCreateShelf = { title ->
+                    val cleanTitle = title.trim()
+                    if (cleanTitle.isNotEmpty() && customShelves.none { it.title.equals(cleanTitle, ignoreCase = true) }) {
+                        customShelves.add(LauncherShelf("shelf_" + System.currentTimeMillis().toString(), cleanTitle, emptyList(), order = customShelves.size))
+                        LauncherCustomizationStore.saveShelves(preferences, customShelves)
+                    }
+                },
+                onRenameShelf = { shelfId, title ->
+                    val cleanTitle = title.trim()
+                    val index = customShelves.indexOfFirst { it.id == shelfId }
+                    if (index >= 0 && cleanTitle.isNotEmpty() && customShelves.none { it.id != shelfId && it.title.equals(cleanTitle, ignoreCase = true) }) {
+                        customShelves[index] = customShelves[index].copy(title = cleanTitle)
+                        LauncherCustomizationStore.saveShelves(preferences, customShelves)
+                    }
+                },
+                onDeleteShelf = { shelfId ->
+                    customShelves.removeAll { it.id == shelfId }
+                    LauncherCustomizationStore.saveShelves(preferences, customShelves)
+                },
+                onToggleShelfVisibility = { shelfId ->
+                    val index = customShelves.indexOfFirst { it.id == shelfId }
+                    if (index >= 0) {
+                        customShelves[index] = customShelves[index].copy(visible = !customShelves[index].visible)
+                        LauncherCustomizationStore.saveShelves(preferences, customShelves)
+                    }
+                },
+                onMoveShelf = { shelfId, direction ->
+                    val from = customShelves.indexOfFirst { it.id == shelfId }
+                    val to = from + direction
+                    if (from >= 0 && to in customShelves.indices) {
+                        val moved = customShelves.removeAt(from)
+                        customShelves.add(to, moved)
+                        LauncherCustomizationStore.saveShelves(preferences, customShelves)
+                    }
+                },
+                onAddAppToShelf = { shelfId, packageName ->
+                    val index = customShelves.indexOfFirst { it.id == shelfId }
+                    if (index >= 0 && customShelves[index].packageNames.none { it == packageName }) {
+                        customShelves[index] = customShelves[index].copy(packageNames = customShelves[index].packageNames + packageName)
+                        LauncherCustomizationStore.saveShelves(preferences, customShelves)
+                    }
+                },
+                onRemoveAppFromShelf = { shelfId, packageName ->
+                    val index = customShelves.indexOfFirst { it.id == shelfId }
+                    if (index >= 0) {
+                        customShelves[index] = customShelves[index].copy(packageNames = customShelves[index].packageNames - packageName)
+                        LauncherCustomizationStore.saveShelves(preferences, customShelves)
+                    }
+                },
                 onCreateGroup = { title ->
                     val cleanTitle = title.trim()
                     if (cleanTitle.isNotEmpty() && customGroups.none { it.title.equals(cleanTitle, ignoreCase = true) }) {
@@ -234,6 +299,14 @@ private val Muted = Color(0xFF9BA9B9)
 private fun TvHome(
     apps: List<InstalledApp>,
     customGroups: List<LauncherGroup>,
+    customShelves: List<LauncherShelf>,
+    onCreateShelf: (String) -> Unit,
+    onRenameShelf: (String, String) -> Unit,
+    onDeleteShelf: (String) -> Unit,
+    onToggleShelfVisibility: (String) -> Unit,
+    onMoveShelf: (String, Int) -> Unit,
+    onAddAppToShelf: (String, String) -> Unit,
+    onRemoveAppFromShelf: (String, String) -> Unit,
     onCreateGroup: (String) -> Unit,
     onDeleteGroup: (String) -> Unit,
     onAddAppToGroup: (String, String) -> Unit,
@@ -330,6 +403,21 @@ private fun TvHome(
                     HeroPanel(
                         appCount = apps.size,
                         onOpenApps = { goTo(2) }
+                    )
+                }
+
+                item {
+                    CustomShelvesSection(
+                        shelves = customShelves,
+                        apps = apps,
+                        onCreateShelf = onCreateShelf,
+                        onRenameShelf = onRenameShelf,
+                        onDeleteShelf = onDeleteShelf,
+                        onToggleVisibility = onToggleShelfVisibility,
+                        onMoveShelf = onMoveShelf,
+                        onAddApp = onAddAppToShelf,
+                        onRemoveApp = onRemoveAppFromShelf,
+                        onLaunchApp = onLaunchApp
                     )
                 }
 
@@ -495,6 +583,177 @@ private fun TvHome(
                         Text("ANDROID TV EXPERIENCE", color = Color(0xFF465567), fontSize = 9.sp, letterSpacing = 1.5.sp)
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CustomShelvesSection(
+    shelves: List<LauncherShelf>,
+    apps: List<InstalledApp>,
+    onCreateShelf: (String) -> Unit,
+    onRenameShelf: (String, String) -> Unit,
+    onDeleteShelf: (String) -> Unit,
+    onToggleVisibility: (String) -> Unit,
+    onMoveShelf: (String, Int) -> Unit,
+    onAddApp: (String, String) -> Unit,
+    onRemoveApp: (String, String) -> Unit,
+    onLaunchApp: (String) -> Unit
+) {
+    var newTitle by remember { mutableStateOf("") }
+    var renameTitle by remember(shelves) { mutableStateOf("") }
+    var selectedId by remember(shelves) { mutableStateOf(shelves.firstOrNull()?.id.orEmpty()) }
+    val selected = shelves.firstOrNull { it.id == selectedId } ?: shelves.firstOrNull()
+    val appsByPackage = remember(apps) { apps.associateBy { it.packageName } }
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionHeading(
+            title = stringResource(R.string.my_shelves),
+            subtitle = stringResource(R.string.shelf_customization),
+            accent = true
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier.weight(1f).height(42.dp)
+                    .clip(RoundedCornerShape(11.dp))
+                    .background(Color(0xFF182635))
+                    .border(1.dp, Color(0xFF40566A), RoundedCornerShape(11.dp))
+                    .padding(horizontal = 13.dp),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                BasicTextField(
+                    value = newTitle,
+                    onValueChange = { newTitle = it },
+                    singleLine = true,
+                    textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 13.sp),
+                    cursorBrush = androidx.compose.ui.graphics.SolidColor(Gold),
+                    modifier = Modifier.fillMaxWidth()
+                ) { inner ->
+                    if (newTitle.isBlank()) Text(stringResource(R.string.new_shelf_name), color = Muted, fontSize = 12.sp)
+                    inner()
+                }
+            }
+            NavigationPill(stringResource(R.string.create_shelf)) {
+                val title = newTitle.trim()
+                if (title.isNotEmpty()) {
+                    onCreateShelf(title)
+                    newTitle = ""
+                }
+            }
+        }
+
+        if (shelves.isEmpty()) {
+            Text(stringResource(R.string.no_shelves), color = Muted, fontSize = 12.sp)
+        } else {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(shelves, key = { it.id }) { shelf ->
+                    NavigationPill(shelf.title, selected = shelf.id == selected?.id) {
+                        selectedId = shelf.id
+                        renameTitle = shelf.title
+                    }
+                }
+            }
+            selected?.let { shelf ->
+                if (renameTitle.isBlank()) renameTitle = shelf.title
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier.weight(1f).height(38.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(Color(0xFF182635))
+                            .border(1.dp, Color(0xFF40566A), RoundedCornerShape(10.dp))
+                            .padding(horizontal = 11.dp),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        BasicTextField(
+                            value = renameTitle,
+                            onValueChange = { renameTitle = it },
+                            singleLine = true,
+                            textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 12.sp),
+                            cursorBrush = androidx.compose.ui.graphics.SolidColor(Gold),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    NavigationPill(stringResource(R.string.rename_shelf)) { onRenameShelf(shelf.id, renameTitle) }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    NavigationPill(stringResource(if (shelf.visible) R.string.hide_shelf else R.string.show_shelf)) {
+                        onToggleVisibility(shelf.id)
+                    }
+                    NavigationPill(stringResource(R.string.move_shelf_up)) { onMoveShelf(shelf.id, -1) }
+                    NavigationPill(stringResource(R.string.move_shelf_down)) { onMoveShelf(shelf.id, 1) }
+                    NavigationPill(stringResource(R.string.delete_shelf)) { onDeleteShelf(shelf.id) }
+                    Spacer(Modifier.weight(1f))
+                    Text(stringResource(R.string.shelf_app_count, shelf.packageNames.size), color = Muted, fontSize = 10.sp)
+                }
+                val shelfApps = shelf.packageNames.mapNotNull { appsByPackage[it] }
+                if (shelf.visible) {
+                    SectionHeading(title = shelf.title, subtitle = stringResource(R.string.shelf_visible))
+                    if (shelfApps.isEmpty()) {
+                        Text(stringResource(R.string.shelf_empty), color = Muted, fontSize = 11.sp)
+                    } else {
+                        AppRow(
+                            apps = shelfApps,
+                            onLaunchApp = onLaunchApp,
+                            compact = true,
+                            favorites = emptySet(),
+                            onToggleFavorite = {}
+                        )
+                    }
+                } else {
+                    Text(stringResource(R.string.shelf_hidden_hint), color = Muted, fontSize = 11.sp)
+                }
+                Text(stringResource(R.string.shelf_add_apps), color = Color(0xFFB8C5D1), fontSize = 11.sp)
+                val availableApps = apps.filter { it.packageName !in shelf.packageNames }
+                if (availableApps.isEmpty()) {
+                    Text(stringResource(R.string.shelf_all_apps_added), color = Muted, fontSize = 11.sp)
+                } else {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        items(availableApps, key = { it.packageName }) { app ->
+                            GroupAppCard(
+                                app,
+                                stringResource(R.string.remove_app).takeIf { false } ?: stringResource(R.string.add_app),
+                                { onAddApp(shelf.id, app.packageName) },
+                                { onLaunchApp(app.packageName) }
+                            )
+                        }
+                    }
+                }
+                if (shelfApps.isNotEmpty()) {
+                    Text(stringResource(R.string.shelf_remove_apps), color = Color(0xFFB8C5D1), fontSize = 11.sp)
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        items(shelfApps, key = { it.packageName }) { app ->
+                            GroupAppCard(
+                                app,
+                                stringResource(R.string.remove_app),
+                                { onRemoveApp(shelf.id, app.packageName) },
+                                { onLaunchApp(app.packageName) }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        shelves.filter { it.visible && it.id != selected?.id }.forEach { shelf ->
+            val shelfApps = shelf.packageNames.mapNotNull { appsByPackage[it] }
+            SectionHeading(title = shelf.title, subtitle = stringResource(R.string.shelf_visible))
+            if (shelfApps.isEmpty()) {
+                Text(stringResource(R.string.shelf_empty), color = Muted, fontSize = 11.sp)
+            } else {
+                AppRow(apps = shelfApps, onLaunchApp = onLaunchApp, compact = true, favorites = emptySet(), onToggleFavorite = {})
             }
         }
     }
